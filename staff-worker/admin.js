@@ -69,7 +69,8 @@ async function signin(env, fix) {
   if (!listOn(env)) return { configured: false };
   try {
     /* the sign-in list first, the database second: an add committed while this runs is then always in "want",
-       so a concurrent sync can append twice (harmless) but never remove someone who is on the reviewer list */
+       so an add racing a sync can never cause a removal (a remove-then-add-back racing another admin's sync
+       can still drop someone from the sign-in list; the page then shows the difference and Update repairs it) */
     const have = await listEmails(env), want = await onTheList(env);
     const missing = [...want].filter(e => !have.has(e)).sort(), extra = [...have.keys()].filter(e => !want.has(e)).sort();
     if (fix && (missing.length || extra.length)) {
@@ -212,6 +213,7 @@ const PAGE = String.raw`<!doctype html>
   <section aria-labelledby="on-title">
     <h2 id="on-title">On the list <span class="count" id="on-count"></span></h2>
     <p class="signin" id="signin" role="status"></p>
+    <div id="signin-act"></div>
     <p class="status" id="on-status" role="status" tabindex="-1"></p>
     <ul class="list" id="on" data-empty="Nobody is on the list yet."><li class="empty">Loading…</li></ul>
   </section>
@@ -313,31 +315,39 @@ const SCRIPT = String.raw`"use strict";
 
   /* The sign-in list is the Cloudflare list that decides who gets an email code. The line shows only when something
      needs doing (a match is the normal state, so it stays silent), names who is affected, and says what Update does. */
-  function names(emails) {
-    return emails.map(function (e) { var r = data.reviewers.filter(function (x) { return x.email === e; })[0]; return r ? r.name : e; }).join(", ");
+  function names(emails) {   /* at most three, then "and N more" */
+    var n = emails.map(function (e) { var r = data.reviewers.filter(function (x) { return x.email === e; })[0]; return r ? r.name : e; });
+    return n.length > 3 ? n.slice(0, 3).join(", ") + " and " + (n.length - 3) + " more" : n.join(", ");
   }
+  /* The text sits in a live region (#signin) and changes only when its message changes, so saves and removes do not
+     re-announce it; the button sits outside it (#signin-act). */
+  var shown = null;
   function signinNote() {
-    var s = data.signin || {}, box = $("signin");
-    box.textContent = ""; box.className = "signin bad";
-    if (!s.configured) { box.textContent = "This page cannot update the sign-in list yet: its Cloudflare token is not set (see the staff Worker README). Until it is, also add new people's emails to the Cloudflare list “GNYC site reviewers”."; return; }
-    if (s.ok) { box.className = "signin"; return; }
-    if (s.error) {
-      box.appendChild(el("span", null, "The sign-in list could not be checked. Try again in a minute."));
-      box.appendChild(button("Check again", null, null, update));
-      return;
+    var s = data.signin || {}, msg = "", bad = true, act = null;
+    if (!s.configured) { msg = "New people also need adding to the sign-in list in Cloudflare by hand: this page is not connected to it yet."; bad = false; }
+    else if (s.ok) msg = "";
+    else if (s.error) { msg = "The sign-in list could not be checked. Try again in a minute."; act = "Check again"; }
+    else {
+      var parts = [];
+      if (s.missing.length) parts.push("let " + names(s.missing) + " get a sign-in code");
+      if (s.extra.length) parts.push("stop " + names(s.extra) + " from getting one (not on this list)");
+      msg = "The sign-in list differs from this list. Updating it will " + parts.join(", and ") + ".";
+      act = "Update the sign-in list";
     }
-    var parts = [];
-    if (s.missing.length) parts.push("let " + names(s.missing) + " get a sign-in code");
-    if (s.extra.length) parts.push("stop " + s.extra.join(", ") + " from getting one (not on this list)");
-    box.appendChild(el("span", null, "The sign-in list differs from this list. Updating it will " + parts.join(", and ") + "."));
-    box.appendChild(button("Update the sign-in list", null, null, update));
+    var key = msg + "|" + bad + "|" + act;
+    if (key === shown) return;
+    shown = key;
+    $("signin").className = "signin" + (bad ? " bad" : "");
+    $("signin").textContent = msg;
+    $("signin-act").textContent = "";
+    if (act) $("signin-act").appendChild(button(act, null, null, update));
   }
   function update(ev) {
     var b = ev.currentTarget; b.disabled = true; b.textContent = "Updating…";
     call("/sync", {}).then(function () {
-      render();
+      shown = null; render();
       say("on-status", data.signin.ok ? "The sign-in list now matches this list." : "The sign-in list still differs. Try again in a minute.", !data.signin.ok, true);
-    }).catch(function (e) { render(); say("on-status", e.message, true, true); });
+    }).catch(function (e) { shown = null; render(); say("on-status", e.message, true, true); });
   }
 
   var VERB = { add: "added", remove: "removed", update: "changed" };
@@ -451,7 +461,7 @@ button.primary{background:var(--primary);border-color:var(--primary);color:var(-
 button.danger{background:var(--bad);border-color:var(--bad);color:var(--on-bad)}
 button:disabled{opacity:.6;cursor:progress}
 .status{margin:.75rem 0 0;font-weight:600}.status:empty{display:none}.status.bad{color:var(--bad)}.status.good{color:var(--primary)}
-section>.status{margin:0 0 .75rem}.signin{margin:0 0 .75rem;color:var(--muted);font-size:.875rem}.signin.bad{color:var(--bad);font-weight:600}.signin:empty{display:none}.signin button{display:block;margin-top:.5rem}.status button{display:block;margin-top:.5rem}
+section>.status{margin:0 0 .75rem}.signin{margin:0 0 .75rem;color:var(--muted);font-size:.875rem}.signin.bad{color:var(--bad);font-weight:600}.signin:empty{display:none}#signin-act button{display:block;margin:0 0 .75rem}#signin-act:empty{display:none}.status button{display:block;margin-top:.5rem}
 .list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:.75rem;overflow:hidden}
 .row{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 13.5rem;min-height:4.5rem;gap:.5rem 1rem;align-items:center;padding:.75rem 1.25rem;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
