@@ -1,7 +1,7 @@
 /* Comments service for the gnycyouth.org prototype pages (GNYC-Youth-Department/homepage-prototype).
    Cloudflare Worker + D1. Comments are posted only from the staff copy (site-review.gnycyouth.org, behind Cloudflare Access):
    its Worker forwards each post over a service binding with the signed-in email and a shared key (secret STAFF_KEY),
-   and the name shown is looked up in the staff directory (secret STAFF_NAMES, JSON email -> full name), never typed.
+   and the name shown is looked up in the reviewer list (D1 table reviewers, kept at /admin), never typed.
    It has no public address: everything reaches it through that binding, so only signed-in staff read or post.
    Emails are stored but never returned.
    A moderator key (secret MOD_KEY) allows deletes.
@@ -63,12 +63,14 @@ const hasLink = (s, staff) => {
 };
 /* The poster: only a request from the staff Worker carries the shared key, and with it the signed-in email. */
 const same = (a, b) => { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
-function staff(req, env) {
+async function staff(req, env) {
   const email = (req.headers.get("X-Staff-Email") || "").trim().toLowerCase();
   if (!email || (env.STAFF_KEY || "").length < 32 || !same(req.headers.get("X-Staff-Key") || "", env.STAFF_KEY)) return null;
-  let dir; try { dir = JSON.parse(env.STAFF_NAMES || ""); } catch (e) { console.error("STAFF_NAMES is missing or not JSON"); return { email, name: null, broken: true }; }
-  const name = Object.entries(dir).find(([k]) => k.toLowerCase() === email)?.[1];
-  return name ? { email, name } : { email, name: null };   /* signed in but not in the directory: may read, not post */
+  /* The name comes from the reviewer list (table reviewers, kept at /admin); someone removed from it has no name. */
+  let name;
+  try { name = await env.DB.prepare("SELECT name FROM reviewers WHERE email = ?1 AND removed_at IS NULL").bind(email).first("name"); }
+  catch (e) { console.error("reviewer list unreadable", e.message); return { email, name: null, broken: true }; }
+  return name ? { email, name } : { email, name: null };   /* signed in but not on the list: may read, not post */
 }
 const isMod = (req, env) => {
   const k = req.headers.get("X-Mod-Key") || "";
@@ -81,13 +83,13 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "");
     /* reading and deleting need the staff Worker's key too, so the comments stay private even if this Worker is ever given an address */
-    if ((req.method === "GET" || req.method === "DELETE") && !staff(req, env)) return json(req, { error: "sign in at the staff copy to read comments" }, 401);
+    if ((req.method === "GET" || req.method === "DELETE") && !(await staff(req, env))) return json(req, { error: "sign in at the staff copy to read comments" }, 401);
 
     if (req.method === "GET" && path === "/c/me") {
-      const who = staff(req, env);
+      const who = await staff(req, env);
       if (!who) return json(req, { error: "sign in at the staff copy to comment" }, 401);
       if (who.broken) return json(req, { error: "comments are not configured" }, 503);
-      return who.name ? json(req, { name: who.name }) : json(req, { error: "Your email is not in the staff directory yet. Ask Darwin Garcia to add you." }, 403);
+      return who.name ? json(req, { name: who.name }) : json(req, { error: "Your email is not on the reviewer list. Ask Darwin Garcia to add you." }, 403);
     }
 
     if (req.method === "GET" && path === "/c/check") return json(req, { ok: isMod(req, env) }, isMod(req, env) ? 200 : 401);
@@ -107,10 +109,10 @@ export default {
     }
 
     if (req.method === "POST" && path === "/c") {
-      const who = staff(req, env);
+      const who = await staff(req, env);
       if (!who) return json(req, { error: "Comments are posted from the staff copy at site-review.gnycyouth.org, where you sign in with your email." }, 403);
       if (who.broken) return json(req, { error: "comments are not configured" }, 503);
-      if (!who.name) return json(req, { error: "Your email is not in the staff directory yet. Ask Darwin Garcia to add you." }, 403);
+      if (!who.name) return json(req, { error: "Your email is not on the reviewer list. Ask Darwin Garcia to add you." }, 403);
       let b; try { b = await req.json(); } catch { return json(req, { error: "bad json" }, 400); }
       const page = String(b.page || ""), body = clean(b.body, 2000);
       if (!PAGE.test(page)) return json(req, { error: "bad page" }, 400);

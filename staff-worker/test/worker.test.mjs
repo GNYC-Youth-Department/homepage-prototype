@@ -33,8 +33,12 @@ globalThis.fetch = async (u, o = {}) => { u = String(u); calls.push(u);
   if (u.startsWith('https://gnyc-youth-department.github.io/homepage-prototype/')) return new Response('PAGE ' + new URL(u).pathname, { headers: { 'Content-Type': 'text/html' } });
   return new Response('unexpected ' + u, { status: 599 }); };
 const W = (await import(new URL('../worker.js', import.meta.url))).default;
+const { fakeD1, seed } = await import(new URL('../../tools/test/fake-d1.mjs', import.meta.url));
+const DB = fakeD1();
+seed(DB, [['a@b.org', 'Ann Brown', 'admin'], ['mary.smith@example.org', 'Mary Smith'], ['gone@example.org', 'Former Reviewer', 'reviewer', true]]);
 const pending = []; const ctx = { waitUntil: p => pending.push(p) };
-const env = { PHOTOS, FOLDER_ID: 'root', GOOGLE_SA: JSON.stringify(sa), ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+const ADMIN_AUD = 'adminaud456';
+const env = { PHOTOS, DB, FOLDER_ID: 'root', GOOGLE_SA: JSON.stringify(sa), ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, ADMIN_AUD };
 const go = async (path, hdr = {}, e = env) => { const r = await W.fetch(new Request('https://site-review.gnycyouth.org' + path, { headers: hdr }), e, ctx); return [r.status, r.headers.get('content-type'), await r.text()]; };
 const A = { 'Cf-Access-Jwt-Assertion': good };
 const eq = async (name, got, status, body) => { const [st, , b] = await got; assert.equal(st, status, name + ' status'); if (body !== undefined) assert.match(b, body, name + ' body'); console.log('ok', name); };
@@ -82,4 +86,94 @@ assert.equal(await goC('/c/12', { method: 'DELETE', headers: { 'X-Mod-Key': 'mk'
 assert.equal(seen.length, 2, 'refused requests never reach the comments service');
 assert.equal(await goC('/index.html', { method: 'POST', body: 'x' }), 405); console.log('ok only comments accept POST');
 assert.equal(await (async () => { const r = await W.fetch(new Request('https://site-review.gnycyouth.org/c/me', { headers: A }), env, ctx); return r.status; })(), 503); console.log('ok comments fail closed without the binding');
+
+// the reviewer list, checked on every request
+const as = (email, aud = AUD) => ({ 'Cf-Access-Jwt-Assertion': accessJwt({ aud: [aud], iss: 'https://' + TEAM, exp: now + 600, email }) });
+await eq('on the list: pages served', go('/index.html', as('Mary.Smith@example.org')), 200, /PAGE/);
+await eq('valid sign-in but not on the list: refused', go('/index.html', as('stranger@example.org')), 403, /not on the reviewer list/);
+await eq('removed from the list: refused at once, though the Access session is still valid', go('/index.html', as('gone@example.org')), 403);
+await eq('removed: photos refused too', go('/photos/index', as('gone@example.org')), 403);
+await eq('removed: comments refused before reaching the service', go('/c?page=hm', as('gone@example.org'), cenv), 403);
+await eq('no database: pages refused (fail closed)', go('/index.html', A, { ...env, DB: undefined }), 503);
+await eq('database unreadable: pages refused', go('/index.html', A, { ...env, DB: { prepare: () => { throw new Error('down'); } } }), 503);
+
+// the admin page: the admin application's token AND role admin on the list
+const ADM = as('a@b.org', ADMIN_AUD);
+const goA = async (path, opt = {}, hdr = ADM, e = env) => { const r = await W.fetch(new Request('https://site-review.gnycyouth.org' + path, { ...opt, headers: { ...hdr, ...(opt.method === 'POST' ? SAME : {}), ...(opt.headers || {}) } }), e, ctx); return [r.status, r.headers, await r.text()]; };
+let [st, hd, bd] = await goA('/admin');
+assert.equal(st, 200); assert.match(bd, /<title>Reviewer list/); assert.match(hd.get('content-security-policy'), /script-src 'self'/); assert.equal(hd.get('x-frame-options'), 'DENY'); assert.equal(hd.get('cache-control'), 'no-store');
+assert.ok(!/<script>/.test(bd), 'no inline script'); console.log('ok admin page served with a strict CSP');
+assert.equal((await goA('/admin/admin.js'))[0], 200); assert.equal((await goA('/admin/admin.css'))[0], 200); console.log('ok admin script and style served');
+assert.equal((await goA('/admin', {}, A))[0], 401); console.log('ok the reviewers\' token does not open /admin');
+assert.equal((await goA('/ADMIN/api', {}, A))[0], 401); console.log('ok /ADMIN in capitals is still the admin page');
+assert.equal((await goA('/admin', {}, as('mary.smith@example.org', ADMIN_AUD)))[0], 403); console.log('ok admin token but role reviewer: refused');
+assert.equal((await goA('/admin', {}, as('gone@example.org', ADMIN_AUD)))[0], 403); console.log('ok admin token but removed: refused');
+assert.equal((await goA('/admin', {}, {}))[0], 401); console.log('ok no sign-in: refused');
+assert.equal((await goA('/admin', {}, ADM, { ...env, ADMIN_AUD: undefined }))[0], 503); console.log('ok /admin fails closed until ADMIN_AUD is set');
+let j = JSON.parse((await goA('/admin/api'))[2]);
+assert.equal(j.me.name, 'Ann Brown'); assert.equal(j.reviewers.length, 3); assert.equal(j.reviewers.at(-1).email, 'gone@example.org', 'removed people listed last'); console.log('ok list includes removed people');
+
+const save = (b, hdr) => goA('/admin/api/save', { method: 'POST', body: JSON.stringify(b) }, hdr);
+const del = (b, hdr) => goA('/admin/api/remove', { method: 'POST', body: JSON.stringify(b) }, hdr);
+[st, , bd] = await save({ name: '  Noelani   Park ', email: ' New.Reviewer@Example.org ', role: 'reviewer' });
+assert.equal(st, 200, bd); j = JSON.parse(bd);
+const r = j.reviewers.find(x => x.email === 'new.reviewer@example.org');
+assert.deepEqual([r.name, r.role, r.added_by, r.removed_at], ['Noelani Park', 'reviewer', 'a@b.org', null]);
+assert.deepEqual([j.changes[0].action, j.changes[0].by_email, j.changes[0].email], ['add', 'a@b.org', 'new.reviewer@example.org']); console.log('ok add: name tidied, email lower case, added by the admin, logged');
+await eq('a new reviewer gets in on the next request', go('/index.html', as('new.reviewer@example.org')), 200);
+[st, , bd] = await save({ name: 'Noelani Park', email: 'new.reviewer@example.org', role: 'reviewer' }); assert.equal(JSON.parse(bd).unchanged, true); console.log('ok saving the same thing changes nothing');
+[st, , bd] = await save({ name: 'Noelani Park', email: 'new.reviewer@example.org', role: 'admin' }); assert.equal(JSON.parse(bd).changes[0].action, 'update'); console.log('ok role change logged as update');
+[st, , bd] = await del({ email: 'new.reviewer@example.org' });
+j = JSON.parse(bd); const gone = j.reviewers.find(x => x.email === 'new.reviewer@example.org');
+assert.equal(gone.removed_by, 'a@b.org'); assert.ok(gone.removed_at); assert.equal(j.changes[0].action, 'remove'); console.log('ok remove: row kept, marked removed by the admin, logged');
+await eq('removed by the admin: shut out on the next request', go('/index.html', as('new.reviewer@example.org')), 403);
+[st, , bd] = await save({ name: 'Noelani Park', email: 'new.reviewer@example.org', role: 'reviewer' });
+j = JSON.parse(bd); assert.equal(j.reviewers.find(x => x.email === 'new.reviewer@example.org').removed_at, null); assert.equal(j.changes[0].action, 'add'); console.log('ok add back clears the removal');
+assert.equal(DB.sqlite.prepare("SELECT COUNT(*) AS n FROM reviewer_changes WHERE email = 'new.reviewer@example.org'").get().n, 4); console.log('ok every change has its log line');
+
+// guards
+assert.equal((await del({ email: 'a@b.org' }))[0], 409); console.log('ok an admin cannot remove themselves');
+assert.equal((await save({ name: 'Ann Brown', email: 'a@b.org', role: 'reviewer' }))[0], 409); console.log('ok an admin cannot drop their own admin role');
+assert.equal((await del({ email: 'nobody@example.org' }))[0], 404); console.log('ok removing someone not on the list: 404');
+for (const [b, why] of [[{ name: 'X', email: 'x@y.org', role: 'reviewer' }, 'one letter'], [{ name: '<script>', email: 'x@y.org', role: 'reviewer' }, 'markup'], [{ name: 'Mary Smith', email: 'not-an-email', role: 'reviewer' }, 'bad email'],
+  [{ name: 'Mary Smith', email: 'a@b.org\nbcc@evil.com', role: 'reviewer' }, 'two emails'], [{ name: 'Mary Smith', email: 'x@y.org', role: 'owner' }, 'unknown role'], [{ name: 'A'.repeat(81), email: 'x@y.org', role: 'reviewer' }, 'too long']])
+  assert.equal((await save(b))[0], 422, why);
+console.log('ok bad names, emails and roles refused');
+assert.equal((await goA('/admin/api/save', { method: 'POST', body: '{"name":"Eve Doe","email":"eve@x.org","role":"admin"}', headers: { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'cross-site' } }))[0], 403); console.log('ok cross-site write refused');
+assert.equal((await goA('/admin/api/save', { method: 'POST', body: '{"name":"Eve Doe","email":"eve@x.org","role":"admin"}', headers: { 'Content-Type': 'text/plain' } }))[0], 415); console.log('ok form-style write refused');
+assert.equal((await goA('/admin/api/save', { method: 'POST', body: JSON.stringify({ name: 'Eve Doe', email: 'eve@x.org', role: 'admin' }) }, as('mary.smith@example.org', ADMIN_AUD)))[0], 403); console.log('ok a reviewer cannot make themselves admin');
+assert.equal(DB.sqlite.prepare("SELECT COUNT(*) AS n FROM reviewers WHERE email = 'eve@x.org'").get().n, 0, 'refused writes left nothing');
+assert.equal((await goA('/admin/api/save', { method: 'DELETE' }))[0], 405); console.log('ok only GET and POST on /admin');
+
+// races and stale sessions: the guards sit inside the SQL, so a request built on an old read changes nothing and logs nothing
+const { admin } = await import(new URL('../admin.js', import.meta.url));
+seed(DB, [['b@b.org', 'Bea Brown', 'admin']]);
+const direct = (me, path, b) => admin(new Request('https://site-review.gnycyouth.org' + path, { method: 'POST', headers: SAME, body: JSON.stringify(b) }), env, new URL('https://site-review.gnycyouth.org' + path), me);
+const annMe = { email: 'a@b.org', name: 'Ann Brown', role: 'admin' }, beaMe = { email: 'b@b.org', name: 'Bea Brown', role: 'admin' };
+const logCount = () => DB.sqlite.prepare('SELECT COUNT(*) AS n FROM reviewer_changes').get().n;
+const logBefore = logCount();
+assert.equal((await direct(annMe, '/admin/api/remove', { email: 'b@b.org' })).status, 200);
+const late = await direct(beaMe, '/admin/api/remove', { email: 'a@b.org' });   /* Bea's request was already in flight */
+assert.equal(late.status, 409); assert.ok((await late.json()).reviewers, 'a refused change brings the latest list');
+assert.equal(DB.sqlite.prepare("SELECT COUNT(*) AS n FROM reviewers WHERE role = 'admin' AND removed_at IS NULL").get().n, 1, 'one admin left');
+assert.equal(logCount(), logBefore + 1, 'only the change that happened is logged');
+console.log('ok two admins removing each other at once: one admin stays, one log line');
+assert.equal((await direct(beaMe, '/admin/api/save', { name: 'Mary Smith', email: 'mary.smith@example.org', role: 'admin' })).status, 409); console.log('ok a removed admin\'s request in flight changes nothing');
+assert.equal((await direct(annMe, '/admin/api/save', { name: 'Ann Brown', email: 'a@b.org', role: 'reviewer' })).status, 409); console.log('ok the last admin cannot be demoted');
+const n0 = logCount();
+await direct(annMe, '/admin/api/remove', { email: 'mary.smith@example.org' }); await direct(annMe, '/admin/api/remove', { email: 'mary.smith@example.org' });
+assert.equal(logCount(), n0 + 1, 'a double click logs one removal'); console.log('ok a double-clicked remove logs once');
+
+// tokens: the admin application's token opens only /admin; the two audience tags must differ
+assert.equal((await go('/index.html', ADM))[0], 401); console.log('ok the admin token does not open the reviewer pages');
+assert.equal((await goA('/admin', {}, as('a@b.org', AUD), { ...env, ADMIN_AUD: AUD }))[0], 503); console.log('ok /admin refuses to run when ADMIN_AUD equals ACCESS_AUD');
+
+// the migration file makes exactly the tables schema.sql makes (the tests load schema.sql)
+const { DatabaseSync } = await import('node:sqlite'); const { readFileSync } = await import('node:fs');
+const MIG = new URL('../../comments-worker/migration-0003-reviewers.sql', import.meta.url);
+const tables = d => d.prepare("SELECT name, sql FROM sqlite_master WHERE name LIKE 'reviewer%' ORDER BY name").all().map(r => r.name + ':' + r.sql.replace(/--[^\n]*/g, '').replace(/\s+/g, ' '));
+const fresh = new DatabaseSync(':memory:'); fresh.exec(readFileSync(MIG, 'utf8'));
+assert.deepEqual(tables(fresh), tables(DB.sqlite));
+assert.ok(!/--[^\n]*;/.test(readFileSync(MIG, 'utf8')), 'no semicolon inside a comment');
+console.log('ok migration 0003 matches schema.sql, no semicolon in its comments');
 console.log('all staff Worker tests passed');

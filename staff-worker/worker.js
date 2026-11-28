@@ -12,7 +12,14 @@
    workers.dev or behind Access. Entries expire after 30 days.
    Access: vars ACCESS_TEAM (e.g. gnycstaff.cloudflareaccess.com) and ACCESS_AUD (the Access application's audience tag).
    Until both are set, /photos/* answers 503 and nothing from Drive leaves the Worker (fail closed).
+   Reviewer list: D1 binding DB, table reviewers. Access checks the list at sign-in (External Evaluation, Worker
+   gnycyouth-reviewer-check); this Worker checks it again on every request, so someone removed is shut out at once
+   rather than when their 24-hour Access session ends. Once Access is configured: no database, no pages (503). Before
+   ACCESS_TEAM and ACCESS_AUD are set, pages are served to anyone (photos never are), as they were before Access.
+   Admin page: /admin and below (admin.js), behind its own Access application (var ADMIN_AUD, its audience tag) and
+   open only to someone with role "admin" on the list. Until ADMIN_AUD is set, /admin answers 503.
 */
+import { admin } from "./admin.js";
 const ORIGIN = "https://gnyc-youth-department.github.io/homepage-prototype";
 const CODE = /^[A-Z]{2,3}-\d\d(?:-\d{1,2})?$/;
 const LEAD = /^([A-Za-z]{2,3}-\d\d(?:-\d{1,2})?)(?=[\s._()-]|$)/;
@@ -50,7 +57,9 @@ async function verifyAccess(req, env) {
   const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, unb64u(s), new TextEncoder().encode(h + "." + p));
   const aud = [].concat(claims.aud || []);
   const t = Date.now() / 1000;
-  return ok && aud.includes(env.ACCESS_AUD) && claims.iss === `https://${env.ACCESS_TEAM}` && claims.exp > t && !(claims.nbf > t + 60) ? claims : false;
+  claims.admin = !!env.ADMIN_AUD && env.ADMIN_AUD !== env.ACCESS_AUD && aud.includes(env.ADMIN_AUD);   /* a token from the admin application */
+  claims.reviewer = aud.includes(env.ACCESS_AUD);                                                      /* a token from the reviewers' application */
+  return ok && (claims.reviewer || claims.admin) && claims.iss === `https://${env.ACCESS_TEAM}` && claims.exp > t && !(claims.nbf > t + 60) ? claims : false;
 }
 
 /* ---------- Google Drive through the service account ---------- */
@@ -144,15 +153,38 @@ async function comments(req, env, url, who) {
   catch (e) { console.error("comments", e.message); return text("comments could not be reached", 502); }
 }
 
+/* The signed-in person's row on the reviewer list, or null when they are not on it (removed rows count as not on it). */
+const onList = async (env, email) =>
+  env.DB.prepare("SELECT email, name, role FROM reviewers WHERE email = ?1 AND removed_at IS NULL").bind(String(email || "").trim().toLowerCase()).first();
+const NOT_LISTED = "Your email is not on the reviewer list for this site. Ask Darwin Garcia to add you.";
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const isComments = url.pathname === "/c" || url.pathname.startsWith("/c/");
-    if (req.method !== "GET" && req.method !== "HEAD" && !(isComments && (req.method === "POST" || req.method === "DELETE"))) return text("method not allowed", 405);
+    const isAdmin = /^\/admin(?:\/|$)/i.test(url.pathname);
+    if (req.method !== "GET" && req.method !== "HEAD" && !(isComments && (req.method === "POST" || req.method === "DELETE")) && !(isAdmin && req.method === "POST")) return text("method not allowed", 405);
     const configured = env.ACCESS_TEAM && env.ACCESS_AUD;
+    if (isAdmin) {
+      /* Only a token from the admin application opens /admin; the reviewers' application token does not. */
+      if (!configured || !env.ADMIN_AUD || env.ADMIN_AUD === env.ACCESS_AUD || !env.DB) return text("the admin page is not configured yet", 503);
+      const who = await signedIn(req, env);
+      if (!who || !who.admin || !who.email) return text("sign in required", 401);
+      let me; try { me = await onList(env, who.email); } catch (e) { console.error("reviewer list", e.message); return text("the reviewer list could not be read; try again", 503); }
+      if (!me || me.role !== "admin") return text("This page is for reviewer-list admins only.", 403);
+      try { return await admin(req, env, url, me); } catch (e) { console.error("admin", e.message); return text("the reviewer list could not be changed; try again", 502); }
+    }
+    /* Once Access is set up, every request needs a valid sign-in and a place on the reviewer list, checked now. */
+    let who = false;
+    if (configured) {
+      who = await signedIn(req, env);
+      if (!who || !who.reviewer) return text("sign in required", 401);   /* outside /admin, only the reviewers' application token counts */
+      if (!env.DB) return text("the reviewer list is not configured yet", 503);
+      let me; try { me = await onList(env, who.email); } catch (e) { console.error("reviewer list", e.message); return text("the reviewer list could not be read; try again", 503); }
+      if (!me) return text(NOT_LISTED, 403);
+    }
     if (url.pathname.startsWith("/photos/")) {
       if (!configured || !env.GOOGLE_SA || !env.FOLDER_ID) return text("photos are not configured yet", 503);
-      if (!(await signedIn(req, env))) return text("sign in required", 401);
       try {
         if (url.pathname === "/photos/index") {
           const ix = await photoIndex(env);
@@ -163,8 +195,6 @@ export default {
         return await photo(env, code, ctx);
       } catch (e) { console.error("photos", e.message); return text("drive error", 502); }
     }
-    const who = configured && await signedIn(req, env);
-    if (configured && !who) return text("sign in required", 401);
     if (url.pathname === "/c" || url.pathname.startsWith("/c/")) return comments(req, env, url, who);
     let r;
     try { r = await fetch(ORIGIN + url.pathname + url.search, { cf: { cacheTtl: 60 } }); } catch (e) { return text("the public pages could not be reached; try again", 502); }

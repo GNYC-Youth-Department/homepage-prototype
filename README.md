@@ -1,6 +1,6 @@
 # GNYC Youth homepage prototype
 
-`TIER: 1 | OVERLAYS: none`
+`TIER: 1 | OVERLAYS: none | STANDARD: 1.17`
 
 Design prototype of the proposed gnycyouth.org homepage revamp, published so reviewers can open it in a browser:
 
