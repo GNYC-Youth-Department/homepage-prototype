@@ -8,6 +8,11 @@ routes = [{ pattern = "site-review.gnycyouth.org", custom_domain = true }]
 binding = "PHOTOS"
 id = "7920ed0ef48b4c88ab16d16b3b85e6ce"
 
+[[d1_databases]]
+binding = "DB"
+database_name = "gnycyouth-comments"   # table reviewers: the reviewer list, re-checked on every request
+database_id = "87aa1d56-e360-48de-8183-bb5cf2bb4fad"
+
 [[services]]
 binding = "COMMENTS"
 service = "gnycyouth-comments"
@@ -16,4 +21,5 @@ service = "gnycyouth-comments"
 FOLDER_ID = "1Udv4Di_tE94kylc2wXvVoRDRXx1rR5aV"
 ACCESS_TEAM = "gnycstaff.cloudflareaccess.com"
 ACCESS_AUD = "98c577602a2cbd26e6d6910bfe165a91e414f0a4a01843a2e5eb905bdbcaa75b"   # audience tag of the Access application; not a secret
+ADMIN_AUD = ""   # audience tag of the Access application "GNYC site review admin" (site-review.gnycyouth.org/admin); set at deploy
 # Secrets GOOGLE_SA (the service account's JSON key) and STAFF_KEY (shared with gnycyouth-comments) live on the Worker only, never in this repo.

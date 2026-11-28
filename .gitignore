@@ -8,3 +8,6 @@ staff-worker/.dev.vars
 youthcongress-*.json
 staff-worker/*.json
 gnycyouth-photos-*.json
+reviewer-check-worker/*.json
+reviewer-check-worker/.dev.vars
+reviewer-check-worker/.wrangler
