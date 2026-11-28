@@ -12,8 +12,8 @@
    workers.dev or behind Access. Entries expire after 30 days.
    Access: vars ACCESS_TEAM (e.g. gnycstaff.cloudflareaccess.com) and ACCESS_AUD (the Access application's audience tag).
    Until both are set, /photos/* answers 503 and nothing from Drive leaves the Worker (fail closed).
-   Reviewer list: D1 binding DB, table reviewers. Access checks the list at sign-in (External Evaluation, Worker
-   gnycyouth-reviewer-check); this Worker checks it again on every request, so someone removed is shut out at once
+   Reviewer list: D1 binding DB, table reviewers. Access lets in the emails of a Zero Trust list that /admin keeps equal
+   to it (admin.js); this Worker checks the table again on every request, so someone removed is shut out at once
    rather than when their 24-hour Access session ends. Once Access is configured: no database, no pages (503). Before
    ACCESS_TEAM and ACCESS_AUD are set, pages are served to anyone (photos never are), as they were before Access.
    Admin page: /admin and below (admin.js), behind its own Access application (var ADMIN_AUD, its audience tag) and

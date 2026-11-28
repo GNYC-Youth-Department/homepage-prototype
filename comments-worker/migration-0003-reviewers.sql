@@ -1,10 +1,10 @@
 -- 0003: the reviewer list for site-review.gnycyouth.org, kept by an admin at /admin instead of the STAFF_NAMES secret
--- and the email list in the Access policy. Read by three Workers: gnycyouth-reviewer-check (Access External
--- Evaluation, at sign-in), gnycyouth-staff (every request) and gnycyouth-comments (the name a comment carries).
+-- and the email list in the Access policy. Read by gnycyouth-staff (every request, and the /admin page, which
+-- also keeps the Access sign-in list equal to it) and gnycyouth-comments (the name a comment carries).
 -- Additive only: two new tables, nothing existing changes. Safe to repeat (IF NOT EXISTS).
 -- Seeding: the people already in the Access policy are inserted through the D1 query API, never from this file:
 -- this repository is public and the emails stay out of it.
--- Rollback: see "Deploy and rollback" in reviewer-check-worker/README.md (export both tables first, never use
+-- Rollback: see "Rollback of the reviewer list" in staff-worker/README.md (export both tables first, never use
 -- Time Travel for this alone: it restores the whole database, comments included).
 -- No semicolon appears in any comment here, so even a runner that splits on semicolons sees only the statements.
 CREATE TABLE IF NOT EXISTS reviewers (

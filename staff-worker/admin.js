@@ -4,6 +4,13 @@
             GET  /admin/api                  -> { me, reviewers, changes }   the list, removed people included, and the last 200 changes
             POST /admin/api/save   {email, name, role}   adds someone, adds them back, or changes their name or role
             POST /admin/api/remove {email}               takes someone off the list (the row stays, marked removed)
+            POST /admin/api/sync   {}                    makes the sign-in list match the reviewer list again
+   Sign-in list: Access sends an email code only to an email its policy allows, so the policy "GNYC staff site reviewers"
+   points at a Zero Trust email list (var REVIEWER_LIST_ID, account var ACCOUNT_ID). After every change the database is
+   written first, then the list is brought into line with it through the Cloudflare API (secret CF_API_TOKEN, account
+   permission "Zero Trust: Edit", which reaches all of Zero Trust on the account, not only this list: see the README). The database is the source of truth; if the API call fails, the change stands,
+   the page says the lists differ and offers "Update the sign-in list". Removal never waits for the list: the staff Worker checks the
+   database on every request. Access takes some minutes to pick up a change (Assumption: policy changes took about 10 minutes on 2026-11-28; list changes not yet measured), so a new person can sign in shortly after.
    Every change is one D1 batch: the guarded write, then its change-log line, written only if the write changed a row
    (SQLite changes(), checked on the live database 2026-11-28). The guards live inside the SQL, so two admins acting at
    the same moment cannot leave the list without an admin, and a write that lost a race logs nothing and answers 409.
@@ -35,12 +42,54 @@ const RACE = "Someone changed the list a moment ago. The page now shows the late
 export const cleanName = s => String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
 export const cleanEmail = s => String(s ?? "").trim().toLowerCase();
 
-async function state(env, me) {
+/* ---------- the sign-in list (Zero Trust email list) ---------- */
+const listOn = env => !!(env.CF_API_TOKEN && env.ACCOUNT_ID && env.REVIEWER_LIST_ID);
+async function listApi(env, method, path, body) {
+  const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(env.ACCOUNT_ID) + "/gateway/lists/" + encodeURIComponent(env.REVIEWER_LIST_ID) + path, {
+    method, headers: { Authorization: "Bearer " + env.CF_API_TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(8000) });   /* a slow API ends in "could not be checked", never a hanging page */
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.success === false) throw new Error("Cloudflare API answered " + r.status + ((j.errors || [])[0] ? ": " + String(j.errors[0].message).slice(0, 120) : ""));
+  return j;
+}
+async function listEmails(env) {
+  const have = new Map();   /* lower-case email -> the value exactly as the list stores it (removal needs that) */
+  for (let page = 1; page <= 20; page++) {
+    const j = await listApi(env, "GET", "/items?per_page=1000&page=" + page);
+    for (const it of j.result || []) have.set(String(it.value).trim().toLowerCase(), String(it.value));
+    if (!j.result_info || page >= (j.result_info.total_pages || 1)) break;
+  }
+  return have;
+}
+async function onTheList(env) {
+  return new Set((await env.DB.prepare("SELECT email FROM reviewers WHERE removed_at IS NULL").all()).results.map(r => r.email));
+}
+/* Compares the two lists; with fix, also writes the difference to the sign-in list. Never throws. */
+async function signin(env, fix) {
+  if (!listOn(env)) return { configured: false };
+  try {
+    /* the sign-in list first, the database second: an add committed while this runs is then always in "want",
+       so an add racing a sync can never cause a removal (a remove-then-add-back racing another admin's sync
+       can still drop someone from the sign-in list; the page then shows the difference and Update repairs it) */
+    const have = await listEmails(env), want = await onTheList(env);
+    const missing = [...want].filter(e => !have.has(e)).sort(), extra = [...have.keys()].filter(e => !want.has(e)).sort();
+    if (fix && (missing.length || extra.length)) {
+      await listApi(env, "PATCH", "", { append: missing.map(value => ({ value })), remove: extra.map(e => have.get(e)) });
+      return { configured: true, ok: true, missing: [], extra: [], count: want.size };
+    }
+    return { configured: true, ok: !missing.length && !extra.length, missing, extra, count: want.size };
+  } catch (e) {
+    console.error("sign-in list:", e.message);
+    return { configured: true, ok: false, error: e.message };
+  }
+}
+
+async function state(env, me, sync) {
   const [list, log] = await env.DB.batch([
     env.DB.prepare("SELECT " + COLS + " FROM reviewers ORDER BY removed_at IS NOT NULL, lower(name)"),
     env.DB.prepare("SELECT id, at, by_email, action, email, name, role FROM reviewer_changes ORDER BY id DESC LIMIT 200"),
   ]);
-  return { me: { email: me.email, name: me.name }, reviewers: list.results, changes: log.results };
+  return { me: { email: me.email, name: me.name }, reviewers: list.results, changes: log.results, signin: sync || await signin(env, false) };
 }
 
 async function save(env, me, b) {
@@ -65,7 +114,7 @@ async function save(env, me, b) {
   }
   const [done] = await env.DB.batch([write, env.DB.prepare(LOG).bind(me.email, action, email, name, role)]);
   if (!done.meta.changes) return oops(409, RACE, await state(env, me));
-  return json({ ok: true, action, ...(await state(env, me)) });
+  return json({ ok: true, action, ...(await state(env, me, await signin(env, true))) });
 }
 
 async function remove(env, me, b) {
@@ -80,7 +129,7 @@ async function remove(env, me, b) {
     env.DB.prepare("INSERT INTO reviewer_changes (by_email, action, email, name, role) SELECT ?1, 'remove', email, name, role FROM reviewers WHERE email = ?2 AND changes() > 0").bind(me.email, email),
   ]);
   if (!done.meta.changes) return oops(409, RACE, await state(env, me));
-  return json({ ok: true, action: "remove", ...(await state(env, me)) });
+  return json({ ok: true, action: "remove", ...(await state(env, me, await signin(env, true))) });
 }
 
 /* me: the signed-in admin's row from the list. */
@@ -100,6 +149,7 @@ export async function admin(req, env, url, me) {
   if (!b || typeof b !== "object") return oops(400, "bad json");
   if (path === "/admin/api/save") return save(env, me, b);
   if (path === "/admin/api/remove") return remove(env, me, b);
+  if (path === "/admin/api/sync") return json({ ok: true, ...(await state(env, me, await signin(env, true))) });
   return oops(404, "not found");
 }
 
@@ -162,6 +212,8 @@ const PAGE = String.raw`<!doctype html>
 
   <section aria-labelledby="on-title">
     <h2 id="on-title">On the list <span class="count" id="on-count"></span></h2>
+    <p class="signin" id="signin" role="status"></p>
+    <div id="signin-act"></div>
     <p class="status" id="on-status" role="status" tabindex="-1"></p>
     <ul class="list" id="on" data-empty="Nobody is on the list yet."><li class="empty">Loading…</li></ul>
   </section>
@@ -261,11 +313,56 @@ const SCRIPT = String.raw`"use strict";
     items.forEach(function (x) { box.appendChild(make(x)); });
   }
 
+  /* The sign-in list is the Cloudflare list that decides who gets an email code. The line shows only when something
+     needs doing (a match is the normal state, so it stays silent), names who is affected, and says what Update does. */
+  function names(emails) {   /* at most three, then "and N more" */
+    var n = emails.map(function (e) { var r = data.reviewers.filter(function (x) { return x.email === e; })[0]; return r ? r.name : e; });
+    return n.length > 3 ? n.slice(0, 3).join(", ") + " and " + (n.length - 3) + " more" : n.join(", ");
+  }
+  /* The text sits in a live region (#signin) and changes only when its message changes, so saves and removes do not
+     re-announce it; the button sits outside it (#signin-act). */
+  var shown = null;
+  function signinNote() {
+    var s = data.signin || {}, msg = "", bad = true, act = null;
+    if (!s.configured) { msg = "New people also need adding to the sign-in list in Cloudflare by hand: this page is not connected to it yet."; bad = false; }
+    else if (s.ok) msg = "";
+    else if (s.error) { msg = "The sign-in list could not be checked. Try again in a minute."; act = "Check again"; }
+    else {
+      var parts = [];
+      if (s.missing.length) parts.push("let " + names(s.missing) + " get a sign-in code");
+      if (s.extra.length) parts.push("stop " + names(s.extra) + " from getting one (not on this list)");
+      msg = "The sign-in list differs from this list. Updating it will " + parts.join(", and ") + ".";
+      act = "Update the sign-in list";
+    }
+    var key = msg + "|" + bad + "|" + act;
+    if (key === shown) return;
+    shown = key;
+    $("signin").className = "signin" + (bad ? " bad" : "");
+    $("signin").textContent = msg;
+    $("signin-act").textContent = "";
+    if (act) $("signin-act").appendChild(button(act, null, null, act === "Check again" ? recheck : update));
+  }
+  /* Check again only reads: it reloads the list and the comparison and writes nothing. If the lists then differ, the
+     differs state says what an update would change before it is offered. */
+  function recheck(ev) {
+    var b = ev.currentTarget; b.disabled = true; b.textContent = "Checking…";
+    call("").then(function () { shown = null; render(); if (data.signin.ok) say("on-status", "The sign-in list matches this list.", false, true); })
+      .catch(function (e) { shown = null; render(); say("on-status", e.message, true, true); });
+  }
+  function update(ev) {
+    var b = ev.currentTarget; b.disabled = true; b.textContent = "Updating…";
+    call("/sync", {}).then(function () {
+      shown = null; render();
+      say("on-status", data.signin.ok ? "The sign-in list now matches this list." : "The sign-in list still differs. Try again in a minute.", !data.signin.ok, true);
+    }).catch(function (e) { shown = null; render(); say("on-status", e.message, true, true); });
+  }
+
   var VERB = { add: "added", remove: "removed", update: "changed" };
   function render() {
     var on = data.reviewers.filter(function (r) { return !r.removed_at; });
     var off = data.reviewers.filter(function (r) { return r.removed_at; });
     $("me").textContent = "Signed in as " + data.me.name + ".";
+    signinNote();
     $("on-count").textContent = "(" + on.length + ")";
     $("off-count").textContent = "(" + off.length + ")";
     fill($("on"), on, function (r) { return person(r, false); });
@@ -327,7 +424,7 @@ const SCRIPT = String.raw`"use strict";
       var was = editing;
       call("/save", { name: name, email: email, role: $("role").value }).then(function (j) {
         reset(); render();
-        say("status", j.unchanged ? "Nothing to change." : was ? name + " was updated." : name + " is on the list and can sign in now.", false, true);
+        say("status", j.unchanged ? "Nothing to change." : was ? name + " was updated." : name + " is on the list. They can sign in shortly, once Cloudflare picks up the change.", false, true);
       }).catch(function (e) {
         if (e.fresh) render();
         if (!fieldError(e.field, e.message)) say("status", e.message, true, true);
@@ -371,7 +468,7 @@ button.primary{background:var(--primary);border-color:var(--primary);color:var(-
 button.danger{background:var(--bad);border-color:var(--bad);color:var(--on-bad)}
 button:disabled{opacity:.6;cursor:progress}
 .status{margin:.75rem 0 0;font-weight:600}.status:empty{display:none}.status.bad{color:var(--bad)}.status.good{color:var(--primary)}
-section>.status{margin:0 0 .75rem}.status button{display:block;margin-top:.5rem}
+section>.status{margin:0 0 .75rem}.signin{margin:0 0 .75rem;color:var(--muted);font-size:.875rem}.signin.bad{color:var(--bad);font-weight:600}.signin:empty{display:none}#signin-act button{display:block;margin:0 0 .75rem}#signin-act:empty{display:none}.status button{display:block;margin-top:.5rem}
 .list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:.75rem;overflow:hidden}
 .row{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 13.5rem;min-height:4.5rem;gap:.5rem 1rem;align-items:center;padding:.75rem 1.25rem;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}

@@ -176,4 +176,41 @@ const fresh = new DatabaseSync(':memory:'); fresh.exec(readFileSync(MIG, 'utf8')
 assert.deepEqual(tables(fresh), tables(DB.sqlite));
 assert.ok(!/--[^\n]*;/.test(readFileSync(MIG, 'utf8')), 'no semicolon inside a comment');
 console.log('ok migration 0003 matches schema.sql, no semicolon in its comments');
+
+// the sign-in list: a Zero Trust email list kept in line with the database, through a fake Cloudflare API
+assert.equal(JSON.parse((await goA('/admin/api'))[2]).signin.configured, false); console.log('ok without the token the page says the sign-in list is not connected');
+const TOKEN = 'tok-secret-0123456789';
+const zt = new Set(), ztCalls = []; let ztDown = false;
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u, o = {}) => {
+  u = String(u);
+  if (!u.startsWith('https://api.cloudflare.com/')) return realFetch(u, o);
+  ztCalls.push({ u, method: o.method || 'GET', auth: o.headers?.Authorization });
+  if (ztDown) return Response.json({ success: false, errors: [{ code: 10000, message: 'Authentication error' }] }, { status: 403 });
+  assert.match(u, /^https:\/\/api\.cloudflare\.com\/client\/v4\/accounts\/acc1\/gateway\/lists\/list1(\/items\?per_page=1000&page=1)?$/);
+  if ((o.method || 'GET') === 'GET') return Response.json({ success: true, result: [...zt].map(value => ({ value, created_at: 'x' })), result_info: { page: 1, total_pages: 1 } });
+  const b = JSON.parse(o.body); for (const it of b.append || []) zt.add(it.value); for (const v of b.remove || []) zt.delete(v);
+  return Response.json({ success: true, result: {} });
+};
+const lenv = { ...env, CF_API_TOKEN: TOKEN, ACCOUNT_ID: 'acc1', REVIEWER_LIST_ID: 'list1' };
+const active = () => DB.sqlite.prepare('SELECT email FROM reviewers WHERE removed_at IS NULL ORDER BY email').all().map(r => r.email);
+active().slice(1).forEach(e => zt.add(e)); zt.add('Stray@Example.org');
+let body = (await goA('/admin/api', {}, ADM, lenv))[2]; let sj = JSON.parse(body).signin;
+assert.deepEqual([sj.ok, sj.missing, sj.extra], [false, [active()[0]], ['stray@example.org']]); assert.ok(!body.includes(TOKEN));
+console.log('ok the page shows who is missing from the sign-in list and who should not be on it');
+assert.ok(ztCalls.every(c => c.auth === 'Bearer ' + TOKEN && c.method === 'GET'), 'reading the status changes nothing');
+sj = JSON.parse((await goA('/admin/api/sync', { method: 'POST', body: '{}' }, ADM, lenv))[2]).signin;
+assert.equal(sj.ok, true); assert.deepEqual([...zt].sort(), active()); console.log('ok Sync now makes the sign-in list match the database');
+await goA('/admin/api/save', { method: 'POST', body: JSON.stringify({ name: 'Kai Moreno', email: 'kai.moreno@example.org', role: 'reviewer' }) }, ADM, lenv);
+assert.ok(zt.has('kai.moreno@example.org')); console.log('ok adding someone puts their email on the sign-in list');
+sj = JSON.parse((await goA('/admin/api/remove', { method: 'POST', body: JSON.stringify({ email: 'kai.moreno@example.org' }) }, ADM, lenv))[2]).signin;
+assert.ok(!zt.has('kai.moreno@example.org')); assert.equal(sj.ok, true); console.log('ok removing someone takes their email off the sign-in list');
+ztDown = true;
+const [fs, , fb] = await goA('/admin/api/save', { method: 'POST', body: JSON.stringify({ name: 'Lee Park', email: 'lee.park@example.org', role: 'reviewer' }) }, ADM, lenv);
+assert.equal(fs, 200, 'the change stands when the list cannot be updated'); assert.ok(active().includes('lee.park@example.org'));
+sj = JSON.parse(fb).signin; assert.equal(sj.ok, false); assert.match(sj.error, /403/); assert.ok(!fb.includes(TOKEN), 'the token never reaches the page');
+console.log('ok an API failure keeps the change and tells the admin the lists differ');
+ztDown = false; sj = JSON.parse((await goA('/admin/api/sync', { method: 'POST', body: '{}' }, ADM, lenv))[2]).signin;
+assert.equal(sj.ok, true); assert.ok(zt.has('lee.park@example.org')); console.log('ok Sync now repairs it afterwards');
+globalThis.fetch = realFetch;
 console.log('all staff Worker tests passed');
