@@ -340,7 +340,14 @@ const SCRIPT = String.raw`"use strict";
     $("signin").className = "signin" + (bad ? " bad" : "");
     $("signin").textContent = msg;
     $("signin-act").textContent = "";
-    if (act) $("signin-act").appendChild(button(act, null, null, update));
+    if (act) $("signin-act").appendChild(button(act, null, null, act === "Check again" ? recheck : update));
+  }
+  /* Check again only reads: it reloads the list and the comparison and writes nothing. If the lists then differ, the
+     differs state says what an update would change before it is offered. */
+  function recheck(ev) {
+    var b = ev.currentTarget; b.disabled = true; b.textContent = "Checking…";
+    call("").then(function () { shown = null; render(); if (data.signin.ok) say("on-status", "The sign-in list matches this list.", false, true); })
+      .catch(function (e) { shown = null; render(); say("on-status", e.message, true, true); });
   }
   function update(ev) {
     var b = ev.currentTarget; b.disabled = true; b.textContent = "Updating…";
