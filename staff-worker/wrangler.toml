@@ -24,5 +24,5 @@ ACCESS_AUD = "98c577602a2cbd26e6d6910bfe165a91e414f0a4a01843a2e5eb905bdbcaa75b" 
 ADMIN_AUD = "597192fc17b3f60522ae41572d2cc9acb0ff5f7dd1deb0f2c4e4e752d9bfff4e"   # audience tag of the Access application "GNYC site review admin" (site-review.gnycyouth.org/admin); not a secret
 ACCOUNT_ID = "be2957c13daf92d61664a1bec95d58be"          # Greater New York Conference Cloudflare account; not a secret
 REVIEWER_LIST_ID = "cc550af0-b1e3-4d4e-83a6-35c0688a4f00"  # Zero Trust email list "GNYC site reviewers", the sign-in list /admin keeps in sync
-# Secret CF_API_TOKEN: a Cloudflare API token with the account permission "Zero Trust: Edit" only, for that list. Created and pasted by Darwin Garcia in the dashboard.
+# Secret CF_API_TOKEN: a Cloudflare API token with the account permission "Zero Trust: Edit" on this account only, with an expiry date. It reaches ALL of Zero Trust here (Access apps and policies included), not just the list; see staff-worker/README.md item 5. Created and pasted by Darwin Garcia in the dashboard.
 # Secrets GOOGLE_SA (the service account's JSON key) and STAFF_KEY (shared with gnycyouth-comments) live on the Worker only, never in this repo.

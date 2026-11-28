@@ -8,7 +8,7 @@
    Sign-in list: Access sends an email code only to an email its policy allows, so the policy "GNYC staff site reviewers"
    points at a Zero Trust email list (var REVIEWER_LIST_ID, account var ACCOUNT_ID). After every change the database is
    written first, then the list is brought into line with it through the Cloudflare API (secret CF_API_TOKEN, account
-   permission "Zero Trust: Edit" only). The database is the source of truth; if the API call fails, the change stands,
+   permission "Zero Trust: Edit", which reaches all of Zero Trust on the account, not only this list: see the README). The database is the source of truth; if the API call fails, the change stands,
    the page says the lists differ and offers "Update the sign-in list". Removal never waits for the list: the staff Worker checks the
    database on every request. Access takes some minutes to pick up a change (Assumption: policy changes took about 10 minutes on 2026-11-28; list changes not yet measured), so a new person can sign in shortly after.
    Every change is one D1 batch: the guarded write, then its change-log line, written only if the write changed a row
@@ -46,7 +46,8 @@ export const cleanEmail = s => String(s ?? "").trim().toLowerCase();
 const listOn = env => !!(env.CF_API_TOKEN && env.ACCOUNT_ID && env.REVIEWER_LIST_ID);
 async function listApi(env, method, path, body) {
   const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(env.ACCOUNT_ID) + "/gateway/lists/" + encodeURIComponent(env.REVIEWER_LIST_ID) + path, {
-    method, headers: { Authorization: "Bearer " + env.CF_API_TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    method, headers: { Authorization: "Bearer " + env.CF_API_TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(8000) });   /* a slow API ends in "could not be checked", never a hanging page */
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.success === false) throw new Error("Cloudflare API answered " + r.status + ((j.errors || [])[0] ? ": " + String(j.errors[0].message).slice(0, 120) : ""));
   return j;
@@ -67,7 +68,9 @@ async function onTheList(env) {
 async function signin(env, fix) {
   if (!listOn(env)) return { configured: false };
   try {
-    const want = await onTheList(env), have = await listEmails(env);
+    /* the sign-in list first, the database second: an add committed while this runs is then always in "want",
+       so a concurrent sync can append twice (harmless) but never remove someone who is on the reviewer list */
+    const have = await listEmails(env), want = await onTheList(env);
     const missing = [...want].filter(e => !have.has(e)).sort(), extra = [...have.keys()].filter(e => !want.has(e)).sort();
     if (fix && (missing.length || extra.length)) {
       await listApi(env, "PATCH", "", { append: missing.map(value => ({ value })), remove: extra.map(e => have.get(e)) });
