@@ -9,8 +9,8 @@
    points at a Zero Trust email list (var REVIEWER_LIST_ID, account var ACCOUNT_ID). After every change the database is
    written first, then the list is brought into line with it through the Cloudflare API (secret CF_API_TOKEN, account
    permission "Zero Trust: Edit" only). The database is the source of truth; if the API call fails, the change stands,
-   the page says the lists differ and offers "Sync now". Removal never waits for the list: the staff Worker checks the
-   database on every request. Access takes a few minutes to pick up a list change, so a new person can sign in shortly after.
+   the page says the lists differ and offers "Update the sign-in list". Removal never waits for the list: the staff Worker checks the
+   database on every request. Access takes some minutes to pick up a change (Assumption: policy changes took about 10 minutes on 2026-11-28; list changes not yet measured), so a new person can sign in shortly after.
    Every change is one D1 batch: the guarded write, then its change-log line, written only if the write changed a row
    (SQLite changes(), checked on the live database 2026-11-28). The guards live inside the SQL, so two admins acting at
    the same moment cannot leave the list without an admin, and a write that lost a race logs nothing and answers 409.
@@ -308,22 +308,33 @@ const SCRIPT = String.raw`"use strict";
     items.forEach(function (x) { box.appendChild(make(x)); });
   }
 
+  /* The sign-in list is the Cloudflare list that decides who gets an email code. The line shows only when something
+     needs doing (a match is the normal state, so it stays silent), names who is affected, and says what Update does. */
+  function names(emails) {
+    return emails.map(function (e) { var r = data.reviewers.filter(function (x) { return x.email === e; })[0]; return r ? r.name : e; }).join(", ");
+  }
   function signinNote() {
     var s = data.signin || {}, box = $("signin");
-    box.textContent = ""; box.className = "signin";
-    if (!s.configured) { box.className = "signin bad"; box.textContent = "The sign-in list is not connected, so people you add here also need adding in Cloudflare before they get a code."; return; }
-    if (s.ok) { box.textContent = "Sign-in list matches: " + s.count + (s.count === 1 ? " person" : " people") + ". Someone you add can sign in a few minutes later."; return; }
+    box.textContent = ""; box.className = "signin bad";
+    if (!s.configured) { box.textContent = "This page cannot update the sign-in list yet: its Cloudflare token is not set (see the staff Worker README). Until it is, also add new people's emails to the Cloudflare list “GNYC site reviewers”."; return; }
+    if (s.ok) { box.className = "signin"; return; }
+    if (s.error) {
+      box.appendChild(el("span", null, "The sign-in list could not be checked. Try again in a minute."));
+      box.appendChild(button("Check again", null, null, update));
+      return;
+    }
     var parts = [];
-    if (s.missing && s.missing.length) parts.push(s.missing.length + " on this list cannot get a code yet");
-    if (s.extra && s.extra.length) parts.push(s.extra.length + " not on this list can still get a code");
-    box.className = "signin bad";
-    box.appendChild(el("span", null, s.error ? "The sign-in list could not be checked: " + s.error + "." : "The sign-in list differs: " + parts.join(", and ") + "."));
-    box.appendChild(button("Sync now", null, "Make the sign-in list match this list", syncNow));
+    if (s.missing.length) parts.push("let " + names(s.missing) + " get a sign-in code");
+    if (s.extra.length) parts.push("stop " + s.extra.join(", ") + " from getting one (not on this list)");
+    box.appendChild(el("span", null, "The sign-in list differs from this list. Updating it will " + parts.join(", and ") + "."));
+    box.appendChild(button("Update the sign-in list", null, null, update));
   }
-  function syncNow(ev) {
-    var b = ev.currentTarget; b.disabled = true; b.textContent = "Syncing…";
-    call("/sync", {}).then(function () { render(); say("on-status", data.signin.ok ? "" : "The sign-in list still differs. Try again in a minute.", true, !data.signin.ok); })   /* on success the sign-in line itself says it matches */
-      .catch(function (e) { render(); say("on-status", e.message, true, true); });
+  function update(ev) {
+    var b = ev.currentTarget; b.disabled = true; b.textContent = "Updating…";
+    call("/sync", {}).then(function () {
+      render();
+      say("on-status", data.signin.ok ? "The sign-in list now matches this list." : "The sign-in list still differs. Try again in a minute.", !data.signin.ok, true);
+    }).catch(function (e) { render(); say("on-status", e.message, true, true); });
   }
 
   var VERB = { add: "added", remove: "removed", update: "changed" };
@@ -393,7 +404,7 @@ const SCRIPT = String.raw`"use strict";
       var was = editing;
       call("/save", { name: name, email: email, role: $("role").value }).then(function (j) {
         reset(); render();
-        say("status", j.unchanged ? "Nothing to change." : was ? name + " was updated." : name + " is on the list and can sign in in a few minutes.", false, true);
+        say("status", j.unchanged ? "Nothing to change." : was ? name + " was updated." : name + " is on the list. They can sign in shortly, once Cloudflare picks up the change.", false, true);
       }).catch(function (e) {
         if (e.fresh) render();
         if (!fieldError(e.field, e.message)) say("status", e.message, true, true);
