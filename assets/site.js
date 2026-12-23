@@ -41,13 +41,14 @@
     '<div class="proto-ribbon" role="note"><strong>Design prototype</strong><span>Proposed gnycyouth.org &middot; for review only, not the live site &middot; <a href="' + u('brief.html') + '">Content brief</a> &middot; <a href="' + u('sitemap.html') + '">Page map</a> &middot; <a href="' + u('comments.html') + '">Comments</a></span></div>' +
     '<nav class="glass-nav" aria-label="Main"><div class="wrap">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;height:72px">' +
-    '<a href="' + u('index.html') + '" style="display:flex;align-items:center;gap:.75rem;text-decoration:none;padding:.25rem"><img src="' + u('img/00.png') + '" alt="GNYC Adventist Youth Ministries seal" style="height:44px;width:auto"><span style="display:flex;flex-direction:column"><span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#006194;line-height:1.2">Greater New York Conference</span><span class="font-heading" style="font-weight:800;font-size:18px;letter-spacing:-.01em;color:#0f172a;line-height:1.2">Adventist Youth</span></span></a>' +
+    '<a class="nav-brand" href="' + u('index.html') + '" style="display:flex;align-items:center;gap:.75rem;text-decoration:none;padding:.25rem"><img src="' + u('img/00.png') + '" alt="GNYC Adventist Youth Ministries seal" style="height:44px;width:auto"><span style="display:flex;flex-direction:column"><span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#006194;line-height:1.2">Greater New York Conference</span><span class="font-heading" style="font-weight:800;font-size:18px;letter-spacing:-.01em;color:#0f172a;line-height:1.2">Adventist Youth</span></span></a>' +
     '<div class="nav-desktop" style="display:none;align-items:center;gap:.25rem">' +
       '<a class="nav-link' + cur('events') + '" href="' + u('events.html') + '">Events</a>' +
       '<div class="nav-item"><button class="nav-link' + cur('ministries') + '" aria-expanded="false" aria-haspopup="true">Ministries<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>' + megaHTML() + '</div>' +
       '<a class="nav-link' + cur('resources') + '" href="' + u('resources.html') + '">Resources</a>' +
       '<a class="nav-link' + cur('news') + '" href="' + u('news.html') + '">News</a>' +
       '<div class="nav-item"><button class="nav-link' + cur('about') + '" aria-expanded="false" aria-haspopup="true">About<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>' + aboutHTML() + '</div>' +
+      '<a class="nav-link" href="' + u('directors-desk.html') + '">The Director\'s Desk</a>' +
       '<a class="nav-link" href="https://gnycyouth.org/shop/">Store</a>' +
     '</div>' +
     '<div style="display:flex;align-items:center;gap:.5rem">' +
@@ -62,9 +63,10 @@
         clubs.map(function (c) { return '<a class="m-club" href="' + c.href + '"><span><img src="' + c.crest + '" alt="">' + c.name + '</span><small>' + c.ages + '</small></a><div class="m-sub">' + c.sub.map(function (s) { return '<a href="' + s[1] + '">' + s[0] + '</a>'; }).join('') + '</div>'; }).join('') + '</div>' +
       '<a href="' + u('resources.html') + '">Resources</a><a href="' + u('news.html') + '">News</a>' +
       '<button aria-expanded="false" data-acc="m-about">About<span class="material-symbols-outlined">expand_more</span></button><div class="m-sub" id="m-about" hidden>' + about.map(function (a) { return '<a href="' + a[3] + '">' + a[1] + '</a>'; }).join('') + '</div>' +
+      '<a href="' + u('directors-desk.html') + '">The Director\'s Desk</a>' +
       '<a href="https://gnycyouth.org/shop/">Store</a><a class="btn-primary" style="justify-content:center;margin-top:.5rem" href="' + CONGRESS + '">Register for AY Congress XVIII</a>' +
     '</div></div></nav>' +
-    '<style>@media (min-width:1024px){.nav-desktop{display:flex!important}.nav-burger{display:none!important}}@media (min-width:640px){.nav-register{display:inline-flex!important}}</style>';
+    '<style>.nav-desktop{gap:.125rem!important}.nav-desktop .nav-link{padding-inline:.5rem;font-size:14px}@media (min-width:1280px){.nav-brand{white-space:nowrap}.nav-desktop{display:flex!important}.nav-burger{display:none!important}}@media (min-width:640px){.nav-register{display:inline-flex!important}}</style>';
 
   var foot = document.querySelector('[data-site="footer"]');
   if (foot) foot.innerHTML =
