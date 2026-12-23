@@ -16,7 +16,7 @@ Static pages, no build step: `index.html` (home), the four ministry pages under 
 
 ## Comments on every page
 
-Every page has a **Comments** button at the bottom right, above the slot toggle. It opens a drawer with the comments for that page: name and comment, no sign-in, visible to everyone who opens the page, newest conversation first; the button shows how many there are. Each comment names the section it is about by its code from the content brief (`HM-05`, `PF-12`), or the whole page. Two ways to pick the section: choose it in the drawer's **About** list, or press **Show content slots**, then the **Comment** button that appears on any slot; that opens the drawer filtered to that code with the slot lit on the page. The code on a comment is a link that scrolls to the slot. Anyone can **Reply**; replies sit under the comment, one level deep.
+Every page except `directors-desk.html` has a **Comments** button at the bottom right, above the slot toggle. It opens a drawer with the comments for that page: name and comment, no sign-in, visible to everyone who opens the page, newest conversation first; the button shows how many there are. Each comment names the section it is about by its code from the content brief (`HM-05`, `PF-12`), or the whole page. Two ways to pick the section: choose it in the drawer's **About** list, or press **Show content slots**, then the **Comment** button that appears on any slot; that opens the drawer filtered to that code with the slot lit on the page. The code on a comment is a link that scrolls to the slot. Anyone can **Reply**; replies sit under the comment, one level deep.
 
 **Comments** in the review ribbon opens `comments.html`, every comment from every page in one place, with a filter per page, the page and code each one refers to (the code links to that section of the page), replies, and Reply.
 
@@ -24,7 +24,7 @@ The comments are kept by a small comments service (`comments-worker/`, a Cloudfl
 
 ## Real photos: staff copy only
 
-This public copy never shows a real photo; every photo slot keeps its placeholder. One exception, decided by Darwin Garcia on December 23, 2026: the portrait of Pastor Christian Genao on `directors-desk.html`. Signed-in staff see the same pages at `https://site-review.gnycyouth.org`, where each slot shows the photo whose file name starts with its code in the private Drive folder **GNYC Website Content** (for example `PF-14-3 camporee.jpg`). Sign-in is Cloudflare Access with an email code; the list of staff emails is kept there. `assets/site.js` loads `assets/photos.js` on every page, and it does nothing outside the staff host. How it works, how to set it up and its tests: `staff-worker/README.md`.
+This public copy never shows a real photo; every photo slot keeps its placeholder. One exception, decided by Darwin Garcia on December 23, 2026: the portrait of Pastor Christian Genao on `directors-desk.html`. Signed-in staff see the same pages at `https://site-review.gnycyouth.org`, where each slot shows the photo whose file name starts with its code in the private Drive folder **GNYC Website Content** (for example `PF-14-3 camporee.jpg`). Sign-in is Cloudflare Access with an email code; the list of staff emails is kept there. `assets/site.js` loads `assets/photos.js` on every page except `directors-desk.html`, which does not use it, and it does nothing outside the staff host. How it works, how to set it up and its tests: `staff-worker/README.md`.
 
 ## Placeholders
 
