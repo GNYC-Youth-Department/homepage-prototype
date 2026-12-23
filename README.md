@@ -12,7 +12,7 @@ Design prototype of the proposed gnycyouth.org homepage revamp, published so rev
 
 ## What it is
 
-Static pages, no build step: `index.html` (home), the four ministry pages under `ministries/` (Adventurers, Pathfinders, Master Guides, AY Ministries) and their program pages under `ministries/pathfinders/` (Bible Experience, TLT, Drum Corps, Drilling & Marching) and `ministries/ay/` (Young Adults, L.E.A.D Training School (formerly the School of Evangelism; the file is still `school-of-evangelism.html`), Public Campus Ministry), `news.html`, `history.html`, `events.html`, `resources.html`, `about.html`, `design.html` (design guidelines) and `brief.html` (content brief with every slot the Director provides). `assets/site.js` renders the shared nav, footer and content-slot overlay (`?slots=1`). Styling comes from the Tailwind CDN and Google Fonts; there is no build step and no data is collected. The event filters, resource filters and mobile menu work; the EN | ES switch is visual only.
+Static pages, no build step: `index.html` (home), the four ministry pages under `ministries/` (Adventurers, Pathfinders, Master Guides, AY Ministries) and their program pages under `ministries/pathfinders/` (Bible Experience, TLT, Drum Corps, Drilling & Marching) and `ministries/ay/` (Young Adults, L.E.A.D Training School (formerly the School of Evangelism; the file is still `school-of-evangelism.html`), Public Campus Ministry), `news.html`, `history.html`, `events.html`, `resources.html`, `about.html`, `directors-desk.html` (The Director's Desk: a self-contained drawing with its own header and footer, sample visits and posts, and draft wording), `design.html` (design guidelines) and `brief.html` (content brief with every slot the Director provides). `assets/site.js` renders the shared nav, footer and content-slot overlay (`?slots=1`). Styling comes from the Tailwind CDN and Google Fonts; there is no build step and no data is collected. The event filters, resource filters and mobile menu work; the EN | ES switch is visual only.
 
 ## Comments on every page
 
@@ -24,7 +24,7 @@ The comments are kept by a small comments service (`comments-worker/`, a Cloudfl
 
 ## Real photos: staff copy only
 
-This public copy never shows a real photo; every photo slot keeps its placeholder. Signed-in staff see the same pages at `https://site-review.gnycyouth.org`, where each slot shows the photo whose file name starts with its code in the private Drive folder **GNYC Website Content** (for example `PF-14-3 camporee.jpg`). Sign-in is Cloudflare Access with an email code; the list of staff emails is kept there. `assets/site.js` loads `assets/photos.js` on every page, and it does nothing outside the staff host. How it works, how to set it up and its tests: `staff-worker/README.md`.
+This public copy never shows a real photo; every photo slot keeps its placeholder. One exception, decided by Darwin Garcia on December 23, 2026: the portrait of Pastor Christian Genao on `directors-desk.html`. Signed-in staff see the same pages at `https://site-review.gnycyouth.org`, where each slot shows the photo whose file name starts with its code in the private Drive folder **GNYC Website Content** (for example `PF-14-3 camporee.jpg`). Sign-in is Cloudflare Access with an email code; the list of staff emails is kept there. `assets/site.js` loads `assets/photos.js` on every page, and it does nothing outside the staff host. How it works, how to set it up and its tests: `staff-worker/README.md`.
 
 ## Placeholders
 
