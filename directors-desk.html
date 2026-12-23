@@ -1211,6 +1211,8 @@
 .gmap .cl{display:inline;font-size:var(--text-label);fill:var(--color-muted);text-anchor:middle}
 .gmap .ar.is-on .cl{fill:var(--color-surface)}
 }
+.end .card{color:var(--color-text)}.end .card p{color:var(--color-muted)}.end .card p.err{color:var(--color-danger)}.end .card .done{color:var(--color-text);font-weight:700}.end .card .done:empty{display:none}.end .card .cta{border:0;cursor:pointer}.end .card input,.end .card textarea{width:100%}
+@container (min-width:768px){.end .in{grid-template-columns:5fr 7fr;align-items:start}}
 .bar{display:none}.page{width:100%!important;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}body{margin:0;padding:0}</style>
   </head>
   <body>
@@ -1408,12 +1410,17 @@
           <section class="end">
             <div class="in">
               <div class="stack">
-                <h2>Want the Director to visit your church or event?</h2>
+                <h2 id="visit-h">Want the Director to visit your church or event?</h2>
                 <p>The youth office handles his calendar.</p>
               </div>
-              <a class="cta" href="mailto:youth@gnyc.org"
-                >Email youth@gnyc.org</a
-              >
+              <form class="form card" id="visitform" aria-labelledby="visit-h" novalidate>
+                <div class="two"><div><label for="vn">Your name</label><input id="vn" type="text" autocomplete="name" required aria-describedby="vn-e"><p class="err" id="vn-e" data-msg="Enter your name." hidden></p></div><div><label for="ve">Your email</label><input id="ve" type="email" autocomplete="email" required aria-describedby="ve-e"><p class="err" id="ve-e" data-msg="Enter an email address, like name@example.com." hidden></p></div></div>
+                <div class="two"><div><label for="vc">Church, club or event</label><input id="vc" type="text" autocomplete="organization" required aria-describedby="vc-e"><p class="err" id="vc-e" data-msg="Enter the church, club or event." hidden></p></div><div><label for="vd">Preferred date (optional)</label><input id="vd" type="date"></div></div>
+                <div><label for="vm">Anything he should know (optional)</label><textarea id="vm" rows="4"></textarea></div>
+                <button class="cta" type="submit">Request a visit</button>
+                <p class="small">This opens an email to <a href="mailto:youth@gnyc.org">youth@gnyc.org</a> with your answers filled in. You press send, and this page keeps nothing.</p>
+                <p class="done" id="visitdone" role="status"></p>
+              </form>
             </div>
           </section>
         </main>
@@ -1792,6 +1799,24 @@
         {const h=document.querySelector(".hero"),v=$("loop"),m=$("motion");v.addEventListener("error",()=>h.classList.add("still"),true);m.onclick=()=>{const p=!v.paused;p?v.pause():v.play();h.classList.toggle("paused",p);m.setAttribute("aria-pressed",p);m.textContent=p?"Play the background":"Pause the background"}}
       $("emb").onclick=()=>{const o=!$("enav").classList.contains("open");$("enav").classList.toggle("open",o);$("emb").setAttribute("aria-expanded",o)};
       addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("menu").hidden){$("menu").hidden=true;$("mb").setAttribute("aria-expanded",false);$("mb").focus()}if($("enav").classList.contains("open")){$("enav").classList.remove("open");$("emb").setAttribute("aria-expanded",false);$("emb").focus()}});
+      $("visitform").onsubmit = (e) => {
+        e.preventDefault();
+        const f = e.target, v = (id) => $(id).value.trim();
+        let first;
+        f.querySelectorAll("[required]").forEach((i) => {
+          i.value = i.value.trim();
+          const ok = i.checkValidity(), p = $(i.id + "-e");
+          p.hidden = ok;
+          p.textContent = ok ? "" : p.dataset.msg;
+          ok ? i.removeAttribute("aria-invalid") : i.setAttribute("aria-invalid", "true");
+          if (!ok && !first) first = i;
+        });
+        $("visitdone").textContent = "";
+        if (first) return first.focus();
+        const body = ["Name: " + v("vn"), "Email: " + v("ve"), "Church, club or event: " + v("vc"), "Preferred date: " + (v("vd") || "Not given"), "", v("vm")].join("\r\n");
+        location.href = "mailto:youth@gnyc.org?subject=" + encodeURIComponent("Visit request: " + v("vc")) + "&body=" + encodeURIComponent(body);
+        $("visitdone").textContent = "Your email app should open now. Press send there to finish. If it doesn't open, write to youth@gnyc.org.";
+      };
       $("skip").onclick=e=>{e.preventDefault();e.stopPropagation();const m=$("deskview").hidden?$("letterview"):$("deskview");m.tabIndex=-1;m.focus()};
       draw();
       }
