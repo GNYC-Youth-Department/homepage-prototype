@@ -128,6 +128,30 @@ var PHOTO_LIST = [
   "url": "history.html",
   "photos": [
    {
+    "what": "2026 theme logo, I Am a Game Changer, with a transparent background",
+    "size": "Any size",
+    "slots": [
+     {
+      "code": "HS-05",
+      "file": "HS-05-2026-theme-logo-am",
+      "page": "Our history",
+      "url": "history.html"
+     }
+    ]
+   },
+   {
+    "what": "2019 theme artwork",
+    "size": "1200px+",
+    "slots": [
+     {
+      "code": "HS-01-1",
+      "file": "HS-01-1-2019-theme-artwork",
+      "page": "Our history",
+      "url": "history.html"
+     }
+    ]
+   },
+   {
     "what": "Photo 1 from the early years, with its year and a caption",
     "size": "Any size",
     "slots": [
@@ -298,6 +322,30 @@ var PHOTO_LIST = [
     ]
    },
    {
+    "what": "Optional: portrait of the Adventurer parent quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "AD-18-1",
+      "file": "AD-18-1-portrait-adventurer-parent-quoted",
+      "page": "Adventurers",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the Adventurer club director quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "AD-18-2",
+      "file": "AD-18-2-portrait-adventurer-club-director",
+      "page": "Adventurers",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
     "what": "A parent and child working on a requirement together",
     "size": "1600×900",
     "slots": [
@@ -448,6 +496,91 @@ var PHOTO_LIST = [
      }
     ]
    }
+  ],
+  "patches": [
+   "Alphabet Fun",
+   "Animal Homes",
+   "Animals",
+   "Beaver",
+   "Beginning Swimming",
+   "Bible Friends (EB)",
+   "Crayons and Markers",
+   "Gadgets And Sand",
+   "God's World",
+   "Helping at Home",
+   "Jesus' Special Helper",
+   "Jesus' Star",
+   "Jigsaw Puzzle",
+   "Manners Fun",
+   "Pets",
+   "Playing With Friends",
+   "Shapes And Sizes",
+   "Sponge Art",
+   "Stamping Fun",
+   "Toys",
+   "Artist",
+   "Bible I",
+   "Buttons",
+   "Fish",
+   "Flowers",
+   "Friend of Animals",
+   "Health Specialist",
+   "Home Helper",
+   "Music Maker",
+   "Reading I",
+   "Safety Specialist",
+   "Sand Art",
+   "Swimmer I",
+   "Acts of Kindness",
+   "Baking",
+   "Collector",
+   "Cooking Fun",
+   "Courtesy",
+   "Feathered Friends",
+   "Fitness Fun",
+   "Friend of Jesus",
+   "Friend of Nature",
+   "Gardener",
+   "Glue Right",
+   "Handicraft",
+   "Missionaries",
+   "Reading II",
+   "Seeds",
+   "Skier",
+   "Magnet Fun II",
+   "Bible II",
+   "Caring Friend",
+   "Country Fun",
+   "Environmentalist",
+   "Fruits of the Spirit",
+   "Geologist",
+   "Habitat",
+   "Hygiene",
+   "My Church",
+   "My Picture Book",
+   "Outdoor Explorer",
+   "Pearly Gates",
+   "Prayer Warrior",
+   "Rainbow Promise",
+   "Reading IV",
+   "Reporter",
+   "Sign Language",
+   "Skater",
+   "Stamp Art",
+   "Steps to Jesus",
+   "Tabernacle",
+   "Technology (formerly Computer Skills)",
+   "Bible Storytelling",
+   "Bread of Life",
+   "Cooperation",
+   "Delightful Sabbath",
+   "Dogs",
+   "Good Samaritan",
+   "Listening",
+   "Parables of Jesus",
+   "Photo Fun",
+   "Stay Safe",
+   "Universe"
   ]
  },
  {
@@ -462,6 +595,30 @@ var PHOTO_LIST = [
      {
       "code": "PF-01",
       "file": "PF-01-pathfinders-class-uniform-outdoors",
+      "page": "Pathfinders",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the Pathfinder parent quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "PF-18-1",
+      "file": "PF-18-1-portrait-pathfinder-parent-quoted",
+      "page": "Pathfinders",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the Pathfinder quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "PF-18-2",
+      "file": "PF-18-2-portrait-pathfinder-quoted",
       "page": "Pathfinders",
       "url": "ministries/pathfinders.html"
      }
@@ -833,6 +990,30 @@ var PHOTO_LIST = [
      {
       "code": "MG-01",
       "file": "MG-01-gnyc-master-guides-top",
+      "page": "Master Guides",
+      "url": "ministries/master-guides.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the invested Master Guide quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "MG-20-1",
+      "file": "MG-20-1-portrait-invested-master-guide",
+      "page": "Master Guides",
+      "url": "ministries/master-guides.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the Master Guide candidate quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "MG-20-2",
+      "file": "MG-20-2-portrait-master-guide-candidate",
       "page": "Master Guides",
       "url": "ministries/master-guides.html"
      }
@@ -1379,6 +1560,241 @@ var PHOTO_LIST = [
       "file": "PCM-10-3-campus",
       "page": "Public Campus Ministry",
       "url": "ministries/ay/public-campus-ministry.html"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "EV",
+  "name": "Event flyers",
+  "photos": [
+   {
+    "what": "Adventurer Family Fun Day",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-1",
+      "file": "EV-05-1-adventurer-family-fun-day",
+      "page": "Adventurers, Events",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
+    "what": "Adventurer Family Camp",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-2",
+      "file": "EV-05-2-adventurer-family-camp",
+      "page": "Adventurers",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
+    "what": "Conference Investiture",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-3",
+      "file": "EV-05-3-conference-investiture",
+      "page": "Adventurers, Master Guides",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
+    "what": "LIFE Tour, Metro New York",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-4",
+      "file": "EV-05-4-life-tour-metro-new",
+      "page": "AY Ministries",
+      "url": "ministries/ay-ministries.html"
+     }
+    ]
+   },
+   {
+    "what": "Master Guide and TLT Leadership Summit",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-5",
+      "file": "EV-05-5-master-guide-tlt-leadership",
+      "page": "Master Guides",
+      "url": "ministries/master-guides.html"
+     }
+    ]
+   },
+   {
+    "what": "Basic Staff Training",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-6",
+      "file": "EV-05-6-basic-staff-training",
+      "page": "Master Guides",
+      "url": "ministries/master-guides.html"
+     }
+    ]
+   },
+   {
+    "what": "Conference Camporee and Pathfinder Fair",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-7",
+      "file": "EV-05-7-conference-camporee-pathfinder-fair",
+      "page": "Pathfinders, Events",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Pathfinder Bible Experience",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-8",
+      "file": "EV-05-8-pathfinder-bible-experience",
+      "page": "Pathfinders, Events",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Drill Meet and Drum Corps Review",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-9",
+      "file": "EV-05-9-drill-meet-drum-corps",
+      "page": "Pathfinders",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Examination and Binder Submission",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-10",
+      "file": "EV-05-10-examination-binder-submission",
+      "page": "Events",
+      "url": "events.html"
+     }
+    ]
+   },
+   {
+    "what": "Bible Olympics",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-11",
+      "file": "EV-05-11-bible-olympics",
+      "page": "Events",
+      "url": "events.html"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "DD",
+  "name": "The Director's Desk",
+  "photos": [
+   {
+    "what": "Latest posts, first post",
+    "size": "1200×675",
+    "slots": [
+     {
+      "code": "DD-01-1",
+      "file": "DD-01-1-latest-posts-first-post",
+      "page": "The Director's Desk",
+      "url": "directors-desk.html",
+      "at": "posts"
+     }
+    ]
+   },
+   {
+    "what": "Latest posts, second post",
+    "size": "1200×675",
+    "slots": [
+     {
+      "code": "DD-01-2",
+      "file": "DD-01-2-latest-posts-second-post",
+      "page": "The Director's Desk",
+      "url": "directors-desk.html",
+      "at": "posts"
+     }
+    ]
+   },
+   {
+    "what": "Latest posts, third post",
+    "size": "1200×675",
+    "slots": [
+     {
+      "code": "DD-01-3",
+      "file": "DD-01-3-latest-posts-third-post",
+      "page": "The Director's Desk",
+      "url": "directors-desk.html",
+      "at": "posts"
+     }
+    ]
+   },
+   {
+    "what": "Watch: monthly message",
+    "size": "1200×675",
+    "slots": [
+     {
+      "code": "DD-02-1",
+      "file": "DD-02-1-monthly-message",
+      "page": "The Director's Desk",
+      "url": "directors-desk.html",
+      "at": "watch"
+     }
+    ]
+   },
+   {
+    "what": "Watch: a day on the road",
+    "size": "1200×675",
+    "slots": [
+     {
+      "code": "DD-02-2",
+      "file": "DD-02-2-day-road",
+      "page": "The Director's Desk",
+      "url": "directors-desk.html",
+      "at": "watch"
+     }
+    ]
+   },
+   {
+    "what": "Watch: questions from young people",
+    "size": "1200×675",
+    "slots": [
+     {
+      "code": "DD-02-3",
+      "file": "DD-02-3-questions-young-people",
+      "page": "The Director's Desk",
+      "url": "directors-desk.html",
+      "at": "watch"
+     }
+    ]
+   },
+   {
+    "what": "Watch: highlights from a visit",
+    "size": "1200×675",
+    "slots": [
+     {
+      "code": "DD-02-4",
+      "file": "DD-02-4-highlights-visit",
+      "page": "The Director's Desk",
+      "url": "directors-desk.html",
+      "at": "watch"
      }
     ]
    }
