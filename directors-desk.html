@@ -1182,6 +1182,7 @@
 .letter .his,.lp .his{color:var(--color-text)}
 
 /* the territory map, as the Ministry pages draw it (the prototype's assets/gnyc-map.svg) */
+[id^="DD-"]{scroll-margin-block:120px}[id^="DD-"]:target{outline:3px solid #d97706;outline-offset:6px}   /* photos.html links to the post without a picture */
 .map{border-radius:var(--radius-medium);overflow:hidden;background:var(--color-surface);border:1px solid var(--hairline)}
 .gmap-head{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--hairline)}
 .gmap-head small{display:block;font-size:var(--text-caption);font-weight:var(--font-weight-2);letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent)}
@@ -1599,8 +1600,8 @@
           bad = 0;
         $("postlist").innerHTML = posts
           .map(
-            (p) =>
-              `<article class="post card"><div class="ph${p[3] ? " has" : ""}">${p[3] ? `<img src="${p[3]}" alt="${p[4]}" loading="lazy">` : p[1]}</div><div class="tx"><p class="kick">${p[1]} · <span class="when">${p[0]}</span></p><h3>${p[2]}</h3><p class="his">[A summary of up to thirty words, enough to know whether the post is for you before you open it.]</p><a class="link" href="#posts" aria-label="Read more: ${p[2]}">Read more</a></div></article>`,
+            (p, i) =>
+              `<article class="post card" id="DD-01-${i + 1}"><div class="ph${p[3] ? " has" : ""}">${p[3] ? `<img src="${p[3]}" alt="${p[4]}" loading="lazy">` : p[1]}</div><div class="tx"><p class="kick">${p[1]} · <span class="when">${p[0]}</span></p><h3>${p[2]}</h3><p class="his">[A summary of up to thirty words, enough to know whether the post is for you before you open it.]</p><a class="link" href="#posts" aria-label="Read more: ${p[2]}">Read more</a></div></article>`,
           )
           .join("");
         $("more").innerHTML = vids

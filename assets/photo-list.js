@@ -6,18 +6,6 @@ var PHOTO_LIST = [
   "url": "index.html",
   "photos": [
    {
-    "what": "Main photo at the top of the homepage",
-    "size": "2400×1200",
-    "slots": [
-     {
-      "code": "HM-01",
-      "file": "HM-01-main-photo-top-homepage",
-      "page": "Home",
-      "url": "index.html"
-     }
-    ]
-   },
-   {
     "what": "Story 1: Featured story",
     "size": "1600×1000",
     "slots": [
@@ -128,12 +116,12 @@ var PHOTO_LIST = [
   "url": "history.html",
   "photos": [
    {
-    "what": "2026 theme logo, I Am a Game Changer, with a transparent background",
-    "size": "Any size",
+    "what": "I Am a Game Changer, the 2026 theme logo, with a transparent background",
+    "size": "1200px+",
     "slots": [
      {
       "code": "HS-05",
-      "file": "HS-05-2026-theme-logo-am",
+      "file": "HS-05-game-changer-2026-theme",
       "page": "Our history",
       "url": "history.html"
      }
@@ -310,18 +298,6 @@ var PHOTO_LIST = [
   "url": "ministries/adventurers.html",
   "photos": [
    {
-    "what": "Adventurers at a club meeting or outdoors",
-    "size": "2400×1200",
-    "slots": [
-     {
-      "code": "AD-01",
-      "file": "AD-01-adventurers-club-meeting-outdoors",
-      "page": "Adventurers",
-      "url": "ministries/adventurers.html"
-     }
-    ]
-   },
-   {
     "what": "Optional: portrait of the Adventurer parent quoted",
     "size": "400×400",
     "slots": [
@@ -464,123 +440,7 @@ var PHOTO_LIST = [
       "url": "ministries/adventurers.html"
      }
     ]
-   },
-   {
-    "what": "Banner behind Ready to start, a club welcoming a new family",
-    "size": "2400×1000",
-    "slots": [
-     {
-      "code": "AD-25",
-      "file": "AD-25-banner-behind-ready-start",
-      "page": "Adventurers",
-      "url": "ministries/adventurers.html"
-     }
-    ]
    }
-  ]
- },
- {
-  "key": "ADA",
-  "name": "Adventurer Awards",
-  "url": "ministries/adventurers/awards.html",
-  "photos": [
-   {
-    "what": "Adventurers working on an award",
-    "size": "2400×1200",
-    "slots": [
-     {
-      "code": "ADA-04",
-      "file": "ADA-04-adventurers-working-award",
-      "page": "Adventurer Awards",
-      "url": "ministries/adventurers/awards.html"
-     }
-    ]
-   }
-  ],
-  "patches": [
-   "Alphabet Fun",
-   "Animal Homes",
-   "Animals",
-   "Beaver",
-   "Beginning Swimming",
-   "Bible Friends (EB)",
-   "Crayons and Markers",
-   "Gadgets And Sand",
-   "God's World",
-   "Helping at Home",
-   "Jesus' Special Helper",
-   "Jesus' Star",
-   "Jigsaw Puzzle",
-   "Manners Fun",
-   "Pets",
-   "Playing With Friends",
-   "Shapes And Sizes",
-   "Sponge Art",
-   "Stamping Fun",
-   "Toys",
-   "Artist",
-   "Bible I",
-   "Buttons",
-   "Fish",
-   "Flowers",
-   "Friend of Animals",
-   "Health Specialist",
-   "Home Helper",
-   "Music Maker",
-   "Reading I",
-   "Safety Specialist",
-   "Sand Art",
-   "Swimmer I",
-   "Acts of Kindness",
-   "Baking",
-   "Collector",
-   "Cooking Fun",
-   "Courtesy",
-   "Feathered Friends",
-   "Fitness Fun",
-   "Friend of Jesus",
-   "Friend of Nature",
-   "Gardener",
-   "Glue Right",
-   "Handicraft",
-   "Missionaries",
-   "Reading II",
-   "Seeds",
-   "Skier",
-   "Magnet Fun II",
-   "Bible II",
-   "Caring Friend",
-   "Country Fun",
-   "Environmentalist",
-   "Fruits of the Spirit",
-   "Geologist",
-   "Habitat",
-   "Hygiene",
-   "My Church",
-   "My Picture Book",
-   "Outdoor Explorer",
-   "Pearly Gates",
-   "Prayer Warrior",
-   "Rainbow Promise",
-   "Reading IV",
-   "Reporter",
-   "Sign Language",
-   "Skater",
-   "Stamp Art",
-   "Steps to Jesus",
-   "Tabernacle",
-   "Technology (formerly Computer Skills)",
-   "Bible Storytelling",
-   "Bread of Life",
-   "Cooperation",
-   "Delightful Sabbath",
-   "Dogs",
-   "Good Samaritan",
-   "Listening",
-   "Parables of Jesus",
-   "Photo Fun",
-   "Stay Safe",
-   "Universe"
   ]
  },
  {
@@ -984,18 +844,6 @@ var PHOTO_LIST = [
   "url": "ministries/master-guides.html",
   "photos": [
    {
-    "what": "GNYC Master Guides, at the top of the page",
-    "size": "1600×2000",
-    "slots": [
-     {
-      "code": "MG-01",
-      "file": "MG-01-gnyc-master-guides-top",
-      "page": "Master Guides",
-      "url": "ministries/master-guides.html"
-     }
-    ]
-   },
-   {
     "what": "Optional: portrait of the invested Master Guide quoted",
     "size": "400×400",
     "slots": [
@@ -1165,18 +1013,6 @@ var PHOTO_LIST = [
      {
       "code": "AY-01",
       "file": "AY-01-young-adults-worship-mission",
-      "page": "AY Ministries",
-      "url": "ministries/ay-ministries.html"
-     }
-    ]
-   },
-   {
-    "what": "Photo for the Young Adults card",
-    "size": "1200×800",
-    "slots": [
-     {
-      "code": "AY-21",
-      "file": "AY-21-photo-young-adults-card",
       "page": "AY Ministries",
       "url": "ministries/ay-ministries.html"
      }
@@ -1708,32 +1544,6 @@ var PHOTO_LIST = [
   "name": "The Director's Desk",
   "photos": [
    {
-    "what": "Latest posts, first post",
-    "size": "1200×675",
-    "slots": [
-     {
-      "code": "DD-01-1",
-      "file": "DD-01-1-latest-posts-first-post",
-      "page": "The Director's Desk",
-      "url": "directors-desk.html",
-      "at": "posts"
-     }
-    ]
-   },
-   {
-    "what": "Latest posts, second post",
-    "size": "1200×675",
-    "slots": [
-     {
-      "code": "DD-01-2",
-      "file": "DD-01-2-latest-posts-second-post",
-      "page": "The Director's Desk",
-      "url": "directors-desk.html",
-      "at": "posts"
-     }
-    ]
-   },
-   {
     "what": "Latest posts, third post",
     "size": "1200×675",
     "slots": [
@@ -1741,60 +1551,7 @@ var PHOTO_LIST = [
       "code": "DD-01-3",
       "file": "DD-01-3-latest-posts-third-post",
       "page": "The Director's Desk",
-      "url": "directors-desk.html",
-      "at": "posts"
-     }
-    ]
-   },
-   {
-    "what": "Watch: monthly message",
-    "size": "1200×675",
-    "slots": [
-     {
-      "code": "DD-02-1",
-      "file": "DD-02-1-monthly-message",
-      "page": "The Director's Desk",
-      "url": "directors-desk.html",
-      "at": "watch"
-     }
-    ]
-   },
-   {
-    "what": "Watch: a day on the road",
-    "size": "1200×675",
-    "slots": [
-     {
-      "code": "DD-02-2",
-      "file": "DD-02-2-day-road",
-      "page": "The Director's Desk",
-      "url": "directors-desk.html",
-      "at": "watch"
-     }
-    ]
-   },
-   {
-    "what": "Watch: questions from young people",
-    "size": "1200×675",
-    "slots": [
-     {
-      "code": "DD-02-3",
-      "file": "DD-02-3-questions-young-people",
-      "page": "The Director's Desk",
-      "url": "directors-desk.html",
-      "at": "watch"
-     }
-    ]
-   },
-   {
-    "what": "Watch: highlights from a visit",
-    "size": "1200×675",
-    "slots": [
-     {
-      "code": "DD-02-4",
-      "file": "DD-02-4-highlights-visit",
-      "page": "The Director's Desk",
-      "url": "directors-desk.html",
-      "at": "watch"
+      "url": "directors-desk.html"
      }
     ]
    }
