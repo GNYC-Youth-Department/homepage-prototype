@@ -53,7 +53,7 @@
     return r.json();
   }).then(function (j) {
     if (!j || !j.photos) return;
-    window.gnycPhotos = j;
+    window.gnycPhotos = j; document.dispatchEvent(new Event('gnyc-photos'));   /* photos.html marks what has arrived */
     fill(j.photos); setTimeout(function () { fill(j.photos); }, 1500);  /* the brief renders its tables after load */
   }).catch(function (e) { notice('network error'); console.warn('photos:', e && e.message); });
 })();

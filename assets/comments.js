@@ -23,7 +23,7 @@
     ['mg', 'Master Guides', 'ministries/master-guides.html'], ['ay', 'AY Ministries', 'ministries/ay-ministries.html'],
     ['ya', 'Young Adults', 'ministries/ay/young-adults.html'], ['soe', 'L.E.A.D Training School', 'ministries/ay/school-of-evangelism.html'],
     ['pcm', 'Public Campus Ministry', 'ministries/ay/public-campus-ministry.html'],
-    ['brief', 'Content brief', 'brief.html'], ['sitemap', 'Page map', 'sitemap.html'], ['design', 'Design guidelines', 'design.html']
+    ['brief', 'Content brief', 'brief.html'], ['photos', 'Photos needed', 'photos.html'], ['sitemap', 'Page map', 'sitemap.html'], ['design', 'Design guidelines', 'design.html']
   ];
   var h = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return ''; } };

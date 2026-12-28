@@ -4,7 +4,7 @@
 const path = require('path'), fs = require('fs');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const BASE = 'http://localhost:8799/';
-const SKIP = ['brief.html', 'sitemap.html', 'design.html'];   // internal review pages, not for visitors
+const SKIP = ['brief.html', 'photos.html', 'sitemap.html', 'design.html'];   // internal review pages, not for visitors
 (async () => {
   const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
   const pages = fs.readdirSync('.').filter(f => f.endsWith('.html'))

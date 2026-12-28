@@ -84,7 +84,8 @@
     [null,'Store (existing WooCommerce shop)','https://gnycyouth.org/shop/',null,[[null,'Cart · Checkout · My account',null,null,[]]]],
     ['LG','Legal',null,null,[[null,'Privacy policy',null,null,[]],[null,'Terms & conditions',null,null,[]],[null,'Youth Congress vendor agreement',null,null,[]]]],
     ['DS','Design guidelines (internal)','design.html',null,[]],
-    [null,'Content brief (internal)','brief.html',null,[]]
+    [null,'Content brief (internal)','brief.html',null,[]],
+    [null,'Photos needed (internal)','photos.html',null,[]]
   ];
   var store={},owners={},live=null;try{store=JSON.parse(localStorage.getItem('gnyc-brief')||'{}');owners=JSON.parse(localStorage.getItem('gnyc-owners')||'{}')}catch(e){}
   function isDone(s){return live?(/^(done|ready|provided)/i.test((live[s[0]]||{}).state||'')):(store[s[0]]||preDone(s[3]))}
