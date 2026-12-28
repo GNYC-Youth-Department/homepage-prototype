@@ -17,27 +17,31 @@ const PAGES = [
 ];
 /* slots whose own label does not say what to send */
 const SAY = {
-  'HM-01': 'Main photo at the top of the homepage',
-  'MG-01': 'GNYC Master Guides, at the top of the page',
-  'AY-21': 'Photo for the Young Adults card'
+  'AD-18-1': 'Optional: portrait of the Adventurer parent quoted',
+  'AD-18-2': 'Optional: portrait of the Adventurer club director quoted',
+  'MG-20-1': 'Optional: portrait of the invested Master Guide quoted',
+  'MG-20-2': 'Optional: portrait of the Master Guide candidate quoted',
+  'PF-18-1': 'Optional: portrait of the Pathfinder parent quoted',
+  'PF-18-2': 'Optional: portrait of the Pathfinder quoted',
+  'HS-05': 'I Am a Game Changer, the 2026 theme logo, with a transparent background',
+  'HS-01-1': '2019 theme artwork'
 };
 const PLACEHOLDER = /^(club name|title to be provided|story title|name|club|story \d+)$/i;
 const decode = s => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const attr = (tag, name) => { const m = new RegExp('\\s' + name + '="([^"]*)"').exec(tag); return m ? decode(m[1]) : ''; };
-const FILLER = /^(a|an|and|at|by|for|from|in|of|on|or|the|to|with|its)$/;
+const FILLER = /^(a|an|and|at|by|for|from|in|of|on|or|the|to|with|its|i|s|am)$/;
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(w => !FILLER.test(w)).slice(0, 4).join('-');
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-/* A slot needs a photo when it is an empty photo box, or when its label asks for a real photo in place of the current image. */
+/* Only spots where the photo is missing: an empty photo box, the featured story (drawn without one) or a quote's portrait.
+   A spot that already shows a picture, even a stock or sample one, is not listed. */
 function wanted(cls, spec) {
-  if (/^(logo|theme artwork)/i.test(spec)) return false;
-  if (/^done/i.test(spec)) return /replace with a photo/i.test(spec);
-  if (/· done/i.test(spec)) return false;
-  return cls.split(/\s+/).includes('ph') || /^(photo|story photo) ·/i.test(spec);
+  if (/^done/i.test(spec)) return false;
+  return cls.split(/\s+/).includes('ph') || /^(story photo|portrait of the person quoted) ·/i.test(spec);
 }
 function describe(code, spec, h3) {
   const parts = spec.replace(/^Done · /, '').split(' · '), kind = parts[0], rest = parts.slice(1);
-  const size = (spec.match(/\d{3,4}×\d{3,4}|\d{3,4}px\+/) || ['Any size'])[0];
+  const size = (spec.match(/\d{3,4}×\d{3,4}|\d{3,4}px(?=\+| wide)/) || ['Any size'])[0].replace(/px$/, 'px+');
   const n = code.split('-')[2];
   if (SAY[code]) return { what: SAY[code], size };
   let what = rest.slice(1).filter(p => !PLACEHOLDER.test(p)).join(', ').replace(/;? ?the current image is stock/, '').replace(/^hero, /, '');
@@ -50,11 +54,34 @@ function describe(code, spec, h3) {
   return { what: cap(what), size };
 }
 
-const groups = [], people = new Map(), seen = new Set();
+/* The Director's Desk is a self-contained page without slots. One post there has no picture; it is listed here by hand. */
+const DESK = [{ what: 'Latest posts, third post', size: '1200×675', slots: [{ code: 'DD-01-3', file: 'DD-01-3-latest-posts-third-post', page: "The Director's Desk", url: 'directors-desk.html' }] }];
+/* internal review pages, not part of the site */
+const INTERNAL = ['photos.html', 'brief.html', 'sitemap.html', 'design.html', 'comments.html', 'directors-desk.html'];
+const pages = require('child_process').execSync("git ls-files --cached --others --exclude-standard '*.html'", { encoding: 'utf8' }).trim().split('\n');
+for (const f of pages) if (!INTERNAL.includes(f) && !PAGES.some(p => p[2] === f)) throw new Error('page not in PAGES: ' + f);
+
+const flyers = new Map(), groups = [], people = new Map(), seen = new Set();
 for (const [key, name, url] of PAGES) {
   const html = fs.readFileSync(url, 'utf8'), photos = [];
+  /* every photo box must be on the list: it has its own code, or it is the avatar inside a quote's portrait slot */
+  let last = null;
+  for (const [tag] of html.matchAll(/<[a-z][^>]*>/g)) {
+    const code = attr(tag, 'data-slot');
+    if (code) last = /^portrait of the person quoted/i.test(attr(tag, 'data-spec')) ? 'quote' : null;
+    else if (attr(tag, 'class').split(/\s+/).includes('ph')) {
+      if (last !== 'quote') throw new Error('photo box without a code in ' + url + ': ' + tag);
+      last = null;
+    }
+  }
   for (const m of html.matchAll(/<[a-z][^>]*\sdata-slot="[^>]*>/g)) {
     const code = attr(m[0], 'data-slot'), spec = attr(m[0], 'data-spec');
+    if (/^event flyer/i.test(spec)) {   /* one event, one code, one file, on every page that shows it */
+      const what = spec.split(' · ')[2];
+      if (!flyers.has(code)) flyers.set(code, { what, size: '1200×1200', slots: [{ code, file: code + '-' + slug(what), page: name, url }] });
+      else { const s = flyers.get(code).slots[0]; if (!s.page.split(', ').includes(name)) s.page += ', ' + name; }
+      continue;
+    }
     if (seen.has(code) || !wanted(attr(m[0], 'class'), spec)) continue;
     seen.add(code);
     if (/^headshot/i.test(spec)) {
@@ -65,10 +92,12 @@ for (const [key, name, url] of PAGES) {
     }
     const h3 = /^HM-08/.test(code) ? decode((/<h3[^>]*>(.*?)<\/h3>/s.exec(html.slice(m.index)) || ['', ''])[1].replace(/<[^>]*>/g, '')).trim() : '';
     const d = describe(code, spec, h3);
-    photos.push({ ...d, slots: [{ code, file: code + '-' + slug(d.what.replace(/^(Gallery|Role, photo or icon|Download card|Highlight \d+(?=: \D)|Story \d+): /, '').replace(/^Highlight \d+: (?=\d{4}$)/, 'Highlight ').replace(/^Photo \d+ from the early years.*/, 'early years')), page: name, url }] });
+    photos.push({ ...d, slots: [{ code, file: code + '-' + slug(d.what.replace(/^Optional: /, '').replace(/^(Gallery|Role, photo or icon|Download card|Highlight \d+(?=: \D)|Story \d+): /, '').replace(/^Highlight \d+: (?=\d{4}$)/, 'Highlight ').replace(/^Photo \d+ from the early years.*/, 'early years')), page: name, url }] });
   }
   if (photos.length) groups.push({ key, name, url, photos });
 }
+groups.push({ key: 'EV', name: 'Event flyers', photos: [...flyers.values()].sort((a, b) => a.slots[0].code.split('-')[2] - b.slots[0].code.split('-')[2]) });
+groups.push({ key: 'DD', name: "The Director's Desk", photos: DESK });
 groups.push({ key: 'people', name: 'Headshots', photos: [...people.values()] });
 /* the staff copy finds a photo by the code its file name starts with: same rule as LEAD in staff-worker/worker.js */
 const LEAD = /^([A-Za-z]{2,3}-\d\d(?:-\d{1,2})?)(?=[\s._()-]|$)/;

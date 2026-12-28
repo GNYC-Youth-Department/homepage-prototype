@@ -21,7 +21,7 @@
   .pg h2{margin:0;flex:1;font:700 16px 'Plus Jakarta Sans',sans-serif;color:#0f172a}
   .pg summary .n{font-size:14px;color:#475569;font-variant-numeric:tabular-nums}
   .pg summary svg{flex:none;color:#475569;transition:transform .18s ease}
-  .pg[open] summary svg{transform:rotate(180deg)}
+  .pg[open]>summary svg{transform:rotate(180deg)}
   .note{margin:0;padding:1rem 1.5rem;font-size:14px;color:#475569}
   @media (prefers-reduced-motion:reduce){.pg summary svg{transition:none}}
   .rows{list-style:none;margin:0;padding:0}
@@ -31,7 +31,7 @@
   .spot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 1.5rem}
   .file{font:600 14px ui-monospace,Menlo,monospace;color:#b45309;overflow-wrap:anywhere}
   .file .name{font-weight:inherit}
-  .file span{font-family:Inter,sans-serif;font-weight:500;color:#475569}
+  .file span{display:inline-block;font-family:Inter,sans-serif;font-weight:500;color:#475569}
   .acts{display:flex;flex-wrap:wrap;gap:0 1rem}
   .lbl{display:inline-block;min-width:5.5em;text-align:left}
   .acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:600 14px Inter,sans-serif;color:#004b73;text-decoration:none;cursor:pointer}
@@ -75,8 +75,9 @@
   var count = function (n) { return n + (n === 1 ? ' photo' : ' photos'); };
   if (typeof PHOTO_LIST === 'undefined') { $('pages').innerHTML = '<p class="note" role="alert">The photo list did not load. Please reload the page. If it still does not appear, email youth@gnyc.org.</p>'; return; }
   var total = PHOTO_LIST.reduce(function (n, g) { return n + g.photos.length; }, 0);
-  $('total').textContent = 'The new website needs up to ' + total + ' photos.';
+  $('total').textContent = 'The new website needs up to ' + total + ' photos, flyers and artwork.';
 
+  var CHEVRON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   function spot(s, what, many) {
     var on = many ? ' <span>· ' + esc(s.page) + '</span>' : '', about = '<span class="sr-only"> for ' + s.code + ', ' + esc(what) + '</span>';
     return '<div class="spot" data-code="' + s.code + '"><div class="file"><b class="name">' + esc(s.file) + '</b>' + on + '<span class="got">Received</span></div><div class="acts">' +
@@ -85,18 +86,20 @@
       '<a href="' + UPLOAD + '">Upload' + about + '</a></div></div>';
   }
   PHOTO_LIST.forEach(function (g) {
-    var note = g.key === 'people' ? '<p class="note">One photo per person. Where a person is on several pages, upload a copy of the same photo under each name.</p>' : '';
-    $('pages').insertAdjacentHTML('beforeend', '<details class="pg" id="photos-' + g.key.toLowerCase() + '"><summary><h2>' + esc(g.name) + '</h2><span class="n">' + count(g.photos.length) + '</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>' + note + '<ul class="rows">' +
+    var note = g.key === 'people' ? '<p class="note">One photo per person. Where a person is on several pages, upload a copy of the same photo under each name.</p>' :
+      g.key === 'EV' ? '<p class="note">One flyer or photo per event. It fills every page listed beside the name.</p>' :
+      g.key === 'DD' ? '<p class="note">After you upload this one, we add it to the page by hand.</p>' : '';
+    $('pages').insertAdjacentHTML('beforeend', '<details class="pg" id="photos-' + g.key.toLowerCase() + '"><summary><h2>' + esc(g.name) + '</h2><span class="n">' + (g.key === 'EV' ? g.photos.length + ' flyers' : count(g.photos.length)) + '</span>' + CHEVRON + '</summary>' + note + '<ul class="rows">' +
       g.photos.map(function (p) {
         return '<li><p class="what">' + esc(p.what) + ' <small>' + (/^\d/.test(p.size) ? 'at least ' + p.size.replace('px+', ' pixels wide').replace(/^(\d+×\d+)$/, '$1 pixels') : 'any size') + '</small></p>' +
-          p.slots.map(function (s) { return spot(s, p.what, p.slots.length > 1); }).join('') + '</li>';
+          p.slots.map(function (s) { return spot(s, p.what, p.slots.length > 1 || g.key === 'EV'); }).join('') + '</li>';
       }).join('') + '</ul></details>');
   });
   /* the address remembers the page opened last, so Back from the website draft returns to it */
   function show() { var at = location.hash && $(location.hash.slice(1)); if (at && at.tagName === 'DETAILS') { at.open = true; at.scrollIntoView(); } }
   show(); window.addEventListener('hashchange', show);
   $('pages').addEventListener('click', function (e) {
-    var d = e.target.closest('details'); if (!d) return;
+    var d = e.target.closest('.pg'); if (!d) return;
     if (e.target.closest('summary') ? !d.open : e.target.closest('a')) history.replaceState(null, '', '#' + d.id);
   });
   var shut = [];   /* print every page's photos, then close again the ones that were closed */
@@ -120,7 +123,7 @@
     var have = (window.gnycPhotos || {}).photos || {};
     document.querySelectorAll('.spot').forEach(function (s) { s.classList.toggle('is-in', !!have[s.dataset.code]); });
     var got = PHOTO_LIST.reduce(function (n, g) { return n + g.photos.filter(function (p) { return p.slots.every(function (s) { return have[s.code]; }); }).length; }, 0);
-    $('total').textContent = 'The new website needs up to ' + total + ' photos, and ' + got + (got === 1 ? ' has' : ' have') + ' arrived.';
+    $('total').textContent = 'The new website needs up to ' + total + ' photos, flyers and artwork. So far ' + got + (got === 1 ? ' has' : ' have') + ' arrived.';
   }
   document.addEventListener('gnyc-photos', received); if (window.gnycPhotos) received();
 })();

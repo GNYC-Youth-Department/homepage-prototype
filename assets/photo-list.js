@@ -6,18 +6,6 @@ var PHOTO_LIST = [
   "url": "index.html",
   "photos": [
    {
-    "what": "Main photo at the top of the homepage",
-    "size": "2400×1200",
-    "slots": [
-     {
-      "code": "HM-01",
-      "file": "HM-01-main-photo-top-homepage",
-      "page": "Home",
-      "url": "index.html"
-     }
-    ]
-   },
-   {
     "what": "Story 1: Featured story",
     "size": "1600×1000",
     "slots": [
@@ -127,6 +115,30 @@ var PHOTO_LIST = [
   "name": "Our history",
   "url": "history.html",
   "photos": [
+   {
+    "what": "I Am a Game Changer, the 2026 theme logo, with a transparent background",
+    "size": "1200px+",
+    "slots": [
+     {
+      "code": "HS-05",
+      "file": "HS-05-game-changer-2026-theme",
+      "page": "Our history",
+      "url": "history.html"
+     }
+    ]
+   },
+   {
+    "what": "2019 theme artwork",
+    "size": "1200px+",
+    "slots": [
+     {
+      "code": "HS-01-1",
+      "file": "HS-01-1-2019-theme-artwork",
+      "page": "Our history",
+      "url": "history.html"
+     }
+    ]
+   },
    {
     "what": "Photo 1 from the early years, with its year and a caption",
     "size": "Any size",
@@ -286,12 +298,24 @@ var PHOTO_LIST = [
   "url": "ministries/adventurers.html",
   "photos": [
    {
-    "what": "Adventurers at a club meeting or outdoors",
-    "size": "2400×1200",
+    "what": "Optional: portrait of the Adventurer parent quoted",
+    "size": "400×400",
     "slots": [
      {
-      "code": "AD-01",
-      "file": "AD-01-adventurers-club-meeting-outdoors",
+      "code": "AD-18-1",
+      "file": "AD-18-1-portrait-adventurer-parent-quoted",
+      "page": "Adventurers",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the Adventurer club director quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "AD-18-2",
+      "file": "AD-18-2-portrait-adventurer-club-director",
       "page": "Adventurers",
       "url": "ministries/adventurers.html"
      }
@@ -416,37 +440,6 @@ var PHOTO_LIST = [
       "url": "ministries/adventurers.html"
      }
     ]
-   },
-   {
-    "what": "Banner behind Ready to start, a club welcoming a new family",
-    "size": "2400×1000",
-    "slots": [
-     {
-      "code": "AD-25",
-      "file": "AD-25-banner-behind-ready-start",
-      "page": "Adventurers",
-      "url": "ministries/adventurers.html"
-     }
-    ]
-   }
-  ]
- },
- {
-  "key": "ADA",
-  "name": "Adventurer Awards",
-  "url": "ministries/adventurers/awards.html",
-  "photos": [
-   {
-    "what": "Adventurers working on an award",
-    "size": "2400×1200",
-    "slots": [
-     {
-      "code": "ADA-04",
-      "file": "ADA-04-adventurers-working-award",
-      "page": "Adventurer Awards",
-      "url": "ministries/adventurers/awards.html"
-     }
-    ]
    }
   ]
  },
@@ -462,6 +455,30 @@ var PHOTO_LIST = [
      {
       "code": "PF-01",
       "file": "PF-01-pathfinders-class-uniform-outdoors",
+      "page": "Pathfinders",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the Pathfinder parent quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "PF-18-1",
+      "file": "PF-18-1-portrait-pathfinder-parent-quoted",
+      "page": "Pathfinders",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the Pathfinder quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "PF-18-2",
+      "file": "PF-18-2-portrait-pathfinder-quoted",
       "page": "Pathfinders",
       "url": "ministries/pathfinders.html"
      }
@@ -827,12 +844,24 @@ var PHOTO_LIST = [
   "url": "ministries/master-guides.html",
   "photos": [
    {
-    "what": "GNYC Master Guides, at the top of the page",
-    "size": "1600×2000",
+    "what": "Optional: portrait of the invested Master Guide quoted",
+    "size": "400×400",
     "slots": [
      {
-      "code": "MG-01",
-      "file": "MG-01-gnyc-master-guides-top",
+      "code": "MG-20-1",
+      "file": "MG-20-1-portrait-invested-master-guide",
+      "page": "Master Guides",
+      "url": "ministries/master-guides.html"
+     }
+    ]
+   },
+   {
+    "what": "Optional: portrait of the Master Guide candidate quoted",
+    "size": "400×400",
+    "slots": [
+     {
+      "code": "MG-20-2",
+      "file": "MG-20-2-portrait-master-guide-candidate",
       "page": "Master Guides",
       "url": "ministries/master-guides.html"
      }
@@ -984,18 +1013,6 @@ var PHOTO_LIST = [
      {
       "code": "AY-01",
       "file": "AY-01-young-adults-worship-mission",
-      "page": "AY Ministries",
-      "url": "ministries/ay-ministries.html"
-     }
-    ]
-   },
-   {
-    "what": "Photo for the Young Adults card",
-    "size": "1200×800",
-    "slots": [
-     {
-      "code": "AY-21",
-      "file": "AY-21-photo-young-adults-card",
       "page": "AY Ministries",
       "url": "ministries/ay-ministries.html"
      }
@@ -1379,6 +1396,162 @@ var PHOTO_LIST = [
       "file": "PCM-10-3-campus",
       "page": "Public Campus Ministry",
       "url": "ministries/ay/public-campus-ministry.html"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "EV",
+  "name": "Event flyers",
+  "photos": [
+   {
+    "what": "Adventurer Family Fun Day",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-1",
+      "file": "EV-05-1-adventurer-family-fun-day",
+      "page": "Adventurers, Events",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
+    "what": "Adventurer Family Camp",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-2",
+      "file": "EV-05-2-adventurer-family-camp",
+      "page": "Adventurers",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
+    "what": "Conference Investiture",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-3",
+      "file": "EV-05-3-conference-investiture",
+      "page": "Adventurers, Master Guides",
+      "url": "ministries/adventurers.html"
+     }
+    ]
+   },
+   {
+    "what": "LIFE Tour, Metro New York",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-4",
+      "file": "EV-05-4-life-tour-metro-new",
+      "page": "AY Ministries",
+      "url": "ministries/ay-ministries.html"
+     }
+    ]
+   },
+   {
+    "what": "Master Guide and TLT Leadership Summit",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-5",
+      "file": "EV-05-5-master-guide-tlt-leadership",
+      "page": "Master Guides",
+      "url": "ministries/master-guides.html"
+     }
+    ]
+   },
+   {
+    "what": "Basic Staff Training",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-6",
+      "file": "EV-05-6-basic-staff-training",
+      "page": "Master Guides",
+      "url": "ministries/master-guides.html"
+     }
+    ]
+   },
+   {
+    "what": "Conference Camporee and Pathfinder Fair",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-7",
+      "file": "EV-05-7-conference-camporee-pathfinder-fair",
+      "page": "Pathfinders, Events",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Pathfinder Bible Experience",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-8",
+      "file": "EV-05-8-pathfinder-bible-experience",
+      "page": "Pathfinders, Events",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Drill Meet and Drum Corps Review",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-9",
+      "file": "EV-05-9-drill-meet-drum-corps",
+      "page": "Pathfinders",
+      "url": "ministries/pathfinders.html"
+     }
+    ]
+   },
+   {
+    "what": "Examination and Binder Submission",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-10",
+      "file": "EV-05-10-examination-binder-submission",
+      "page": "Events",
+      "url": "events.html"
+     }
+    ]
+   },
+   {
+    "what": "Bible Olympics",
+    "size": "1200×1200",
+    "slots": [
+     {
+      "code": "EV-05-11",
+      "file": "EV-05-11-bible-olympics",
+      "page": "Events",
+      "url": "events.html"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "DD",
+  "name": "The Director's Desk",
+  "photos": [
+   {
+    "what": "Latest posts, third post",
+    "size": "1200×675",
+    "slots": [
+     {
+      "code": "DD-01-3",
+      "file": "DD-01-3-latest-posts-third-post",
+      "page": "The Director's Desk",
+      "url": "directors-desk.html"
      }
     ]
    }
