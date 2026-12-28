@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Photos needed · GNYC Youth</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .slot-toggle{display:none}   /* this page has no content slots of its own */
+  .pages{background:#fff;border:1px solid #e2e8f0;border-radius:24px;overflow:hidden}
+  .pg{scroll-margin-top:90px}
+  .pg+.pg{border-top:1px solid #e2e8f0}
+  .pg summary{display:flex;align-items:center;gap:1rem;min-height:56px;padding:.75rem 1.5rem;cursor:pointer;list-style:none}
+  .pg summary::-webkit-details-marker{display:none}
+  .pg summary:hover,.pg[open] summary{background:#fafbff}
+  .pg summary:focus-visible{outline:2px solid #0284c7;outline-offset:-4px;border-radius:24px}
+  .pg h2{margin:0;flex:1;font:700 16px 'Plus Jakarta Sans',sans-serif;color:#0f172a}
+  .pg summary .n{font-size:14px;color:#475569;font-variant-numeric:tabular-nums}
+  .pg summary svg{flex:none;color:#475569;transition:transform .18s ease}
+  .pg[open] summary svg{transform:rotate(180deg)}
+  .note{margin:0;padding:1rem 1.5rem;font-size:14px;color:#475569}
+  @media (prefers-reduced-motion:reduce){.pg summary svg{transition:none}}
+  .rows{list-style:none;margin:0;padding:0}
+  .rows>li{padding:1rem 1.5rem;border-top:1px solid #eef1f6}
+  .what{display:flex;flex-wrap:wrap;gap:0 .5rem;align-items:baseline;margin:0;font-size:16px;font-weight:600;color:#0f172a}
+  .what small{font-size:14px;font-weight:400;color:#475569}
+  .spot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 1.5rem}
+  .file{font:600 14px ui-monospace,Menlo,monospace;color:#b45309;overflow-wrap:anywhere}
+  .file .name{font-weight:inherit}
+  .file span{font-family:Inter,sans-serif;font-weight:500;color:#475569}
+  .acts{display:flex;flex-wrap:wrap;gap:0 1rem}
+  .lbl{display:inline-block;min-width:5.5em;text-align:left}
+  .acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:600 14px Inter,sans-serif;color:#004b73;text-decoration:none;cursor:pointer}
+  .acts a:hover,.acts button:hover{text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:640px){.pg summary,.rows>li,.note{padding-inline:1rem}.spot+.spot{margin-top:.5rem}}
+  .got{display:none;margin-left:.5rem;padding:.15rem .55rem;border-radius:9999px;background:#dcfce7;color:#166534;font:700 12px Inter,sans-serif}
+  .is-in .got{display:inline-block}
+  @media print{[data-site="nav"],[data-site="footer"],.acts{display:none!important}.rows>li{break-inside:avoid}}
+</style>
+</head>
+<body data-page="photos">
+<div data-site="nav"></div>
+
+<header class="border-b border-slate-200/80 bg-white">
+<div class="wrap py-8">
+<h1 class="font-heading font-extrabold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.05] text-slate-900 m-0">Photos needed</h1>
+<p class="mt-3 text-slate-700 max-w-2xl"><span id="total">The new website needs photos.</span> Open a page below, then for each photo:</p>
+<ol class="list-decimal pl-5 mt-3 grid gap-1 text-slate-700 max-w-2xl">
+<li><b>See where it goes</b> on the website draft.</li>
+<li><b>Copy name</b> and rename your photo to it. Keep the ending, such as .jpg.</li>
+<li><b>Upload</b> it to the Google Drive folder <b>GNYC Website Content</b>. If you need access, email <a class="text-[#006194] font-semibold underline underline-offset-2" href="mailto:youth@gnyc.org?subject=Access%20to%20the%20photo%20folder">youth@gnyc.org</a>.</li>
+</ol>
+<p class="mt-4 text-slate-700 max-w-2xl"><b>Send only photos we have permission to use.</b> Anyone under 18 needs a photo release signed by a parent or guardian.</p>
+</div></header>
+
+<main class="wrap py-8">
+<div class="pages" id="pages"></div>
+<noscript><p>This list needs JavaScript. Please turn it on and reload the page.</p></noscript>
+</main>
+<div class="sr-only" role="status" id="say"></div>
+
+<div data-site="footer"></div>
+<script src="assets/site.js"></script>
+<script src="assets/photo-list.js"></script>
+<script>
+(function () {
+  /* the private Drive folder "GNYC Website Content"; only people it is shared with can open it */
+  var UPLOAD = 'https://drive.google.com/drive/folders/1Udv4Di_tE94kylc2wXvVoRDRXx1rR5aV';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var count = function (n) { return n + (n === 1 ? ' photo' : ' photos'); };
+  if (typeof PHOTO_LIST === 'undefined') { $('pages').innerHTML = '<p class="note" role="alert">The photo list did not load. Please reload the page. If it still does not appear, email youth@gnyc.org.</p>'; return; }
+  var total = PHOTO_LIST.reduce(function (n, g) { return n + g.photos.length; }, 0);
+  $('total').textContent = 'The new website needs up to ' + total + ' photos.';
+
+  function spot(s, what, many) {
+    var on = many ? ' <span>· ' + esc(s.page) + '</span>' : '', about = '<span class="sr-only"> for ' + s.code + ', ' + esc(what) + '</span>';
+    return '<div class="spot" data-code="' + s.code + '"><div class="file"><b class="name">' + esc(s.file) + '</b>' + on + '<span class="got">Received</span></div><div class="acts">' +
+      '<a href="' + s.url + '?slots=1#' + s.code + '">See where it goes' + about + '</a>' +
+      '<button type="button" data-copy="' + esc(s.file) + '"><span class="lbl">Copy name</span>' + about + '</button>' +
+      '<a href="' + UPLOAD + '">Upload' + about + '</a></div></div>';
+  }
+  PHOTO_LIST.forEach(function (g) {
+    var note = g.key === 'people' ? '<p class="note">One photo per person. Where a person is on several pages, upload a copy of the same photo under each name.</p>' : '';
+    $('pages').insertAdjacentHTML('beforeend', '<details class="pg" id="photos-' + g.key.toLowerCase() + '"><summary><h2>' + esc(g.name) + '</h2><span class="n">' + count(g.photos.length) + '</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>' + note + '<ul class="rows">' +
+      g.photos.map(function (p) {
+        return '<li><p class="what">' + esc(p.what) + ' <small>' + (/^\d/.test(p.size) ? 'at least ' + p.size.replace('px+', ' pixels wide').replace(/^(\d+×\d+)$/, '$1 pixels') : 'any size') + '</small></p>' +
+          p.slots.map(function (s) { return spot(s, p.what, p.slots.length > 1); }).join('') + '</li>';
+      }).join('') + '</ul></details>');
+  });
+  /* the address remembers the page opened last, so Back from the website draft returns to it */
+  function show() { var at = location.hash && $(location.hash.slice(1)); if (at && at.tagName === 'DETAILS') { at.open = true; at.scrollIntoView(); } }
+  show(); window.addEventListener('hashchange', show);
+  $('pages').addEventListener('click', function (e) {
+    var d = e.target.closest('details'); if (!d) return;
+    if (e.target.closest('summary') ? !d.open : e.target.closest('a')) history.replaceState(null, '', '#' + d.id);
+  });
+  var shut = [];   /* print every page's photos, then close again the ones that were closed */
+  window.addEventListener('beforeprint', function () { shut = [].slice.call(document.querySelectorAll('.pg:not([open])')); shut.forEach(function (d) { d.open = true; }); });
+  window.addEventListener('afterprint', function () { shut.forEach(function (d) { d.open = false; }); });
+
+  $('pages').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (!b) return;
+    var lbl = b.querySelector('.lbl'), name = b.dataset.copy;
+    function done(ok) {
+      if (!ok) getSelection().selectAllChildren(b.closest('.spot').querySelector('.name'));   /* the name is selected, ready to copy by hand */
+      lbl.textContent = ok ? 'Copied' : 'Selected'; $('say').textContent = ok ? name + ' copied' : 'Could not copy. The name is selected so you can copy it.';
+      clearTimeout(b.t); b.t = setTimeout(function () { lbl.textContent = 'Copy name'; }, 2500);
+    }
+    if (!navigator.clipboard) return done(false);
+    navigator.clipboard.writeText(name).then(function () { done(true); }, function () { done(false); });
+  });
+
+  /* staff copy only: assets/photos.js says which codes are already in Drive */
+  function received() {
+    var have = (window.gnycPhotos || {}).photos || {};
+    document.querySelectorAll('.spot').forEach(function (s) { s.classList.toggle('is-in', !!have[s.dataset.code]); });
+    var got = PHOTO_LIST.reduce(function (n, g) { return n + g.photos.filter(function (p) { return p.slots.every(function (s) { return have[s.code]; }); }).length; }, 0);
+    $('total').textContent = 'The new website needs up to ' + total + ' photos, and ' + got + (got === 1 ? ' has' : ' have') + ' arrived.';
+  }
+  document.addEventListener('gnyc-photos', received); if (window.gnycPhotos) received();
+})();
+</script>
+</body>
+</html>

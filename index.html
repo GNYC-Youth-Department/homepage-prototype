@@ -38,6 +38,7 @@
   .ev-card:hover{transform:translateY(-6px);border-color:rgba(var(--acc),.45);box-shadow:0 2px 4px rgba(15,23,42,.04),0 28px 56px -14px rgba(var(--acc),.38),0 10px 20px -8px rgba(15,23,42,.08)}
   .ev-art{transition:transform .6s cubic-bezier(.16,1,.3,1)}
   .ev-card:hover .ev-art{transform:scale(1.06)}
+  body.show-slots .res-photo{position:absolute;opacity:1}body.show-slots .res-photo.slot-here{outline-offset:-6px}   /* the overlay's own .slot rule would collapse the box to nothing */
   .res-photo{position:absolute;inset:0;opacity:.28;background:none;color:transparent;z-index:0}.res-photo.has-photo{background-size:cover;background-position:50% 30%}.res-head>.res-lines,.res-head>.res-sheet,.res-head>.res-badge{position:relative;z-index:1}
   .ev-crest{right:18px;bottom:-30px;width:172px;height:172px;object-fit:contain;transform:rotate(-8deg);filter:drop-shadow(0 18px 28px rgba(0,0,0,.45))}
   .ev-card:hover .ev-crest{transform:rotate(-3deg) scale(1.07)}
