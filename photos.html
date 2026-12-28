@@ -88,7 +88,7 @@
   PHOTO_LIST.forEach(function (g) {
     var note = g.key === 'people' ? '<p class="note">One photo per person. Where a person is on several pages, upload a copy of the same photo under each name.</p>' :
       g.key === 'EV' ? '<p class="note">One flyer or photo per event. It fills every page listed beside the name.</p>' :
-'';
+      g.key === 'DD' ? '<p class="note">After you upload this one, we add it to the page by hand.</p>' : '';
     $('pages').insertAdjacentHTML('beforeend', '<details class="pg" id="photos-' + g.key.toLowerCase() + '"><summary><h2>' + esc(g.name) + '</h2><span class="n">' + (g.key === 'EV' ? g.photos.length + ' flyers' : count(g.photos.length)) + '</span>' + CHEVRON + '</summary>' + note + '<ul class="rows">' +
       g.photos.map(function (p) {
         return '<li><p class="what">' + esc(p.what) + ' <small>' + (/^\d/.test(p.size) ? 'at least ' + p.size.replace('px+', ' pixels wide').replace(/^(\d+×\d+)$/, '$1 pixels') : 'any size') + '</small></p>' +
